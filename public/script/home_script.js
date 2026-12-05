@@ -27,14 +27,6 @@ startPage();
 
 
 
-$('btnLogout').addEventListener('click', async () => {
-    await fetch(`${API}/logout`, {
-      method: 'POST'
-    });
-    clearSession();
-    location.href = '/index';
-});
-
 
 
 

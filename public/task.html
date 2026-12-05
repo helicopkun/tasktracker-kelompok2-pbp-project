@@ -161,9 +161,9 @@
 
                         <!-- TOMBOL ADD DETAIL -->
                         <div class="detail-actions">
-                            <button class="btn btn-accent btn-task-action" id="btnAddDetail" type="button">
+                            <button class="btn btn-accent btn-task-action" id="btnEditDetail" type="button">
                                 <i data-lucide="plus" aria-hidden="true"></i>
-                                <span>Add Detail</span>
+                                <span>Edit Task</span>
                             </button>
                             
                             <button type="button" onclick="history.back()" class="btn btn-outline-light">&larr; Back</button>
@@ -215,6 +215,36 @@
                             <button type="submit" class="btn btn-primary" id="btnAddSubmit">Create task</button>
                         </form>
                     </section>
+
+                    <section id="editView" class="task-section" hidden>
+                        <a id="editCancel" href="/task" class="btn btn-outline-light mb-3">&larr; Cancel</a>
+                        <h1>Edit task</h1>
+
+                        <div id="editWarning" class="alert alert-warning" role="alert" hidden></div>
+
+                        <form id="editForm" novalidate>
+                            <div class="mb-3">
+                                <label for="editName" class="form-label">Name</label>
+                                <input type="text" class="form-control" id="editName" name="name" maxlength="100" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editDescription" class="form-label">Description <span class="text-muted">(optional)</span></label>
+                                <textarea class="form-control" id="editDescription" name="description" rows="2"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editDue" class="form-label">Due date &amp; time <span class="text-muted">(optional)</span></label>
+                                <input type="datetime-local" class="form-control" id="editDue" name="due_date">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Details</label>
+                                <div id="editDetails" class="detail-list"></div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="btnEditSubmit">Save changes</button>
+                        </form>
+                    </section>
+
                 </div>
             </main>
         </div>

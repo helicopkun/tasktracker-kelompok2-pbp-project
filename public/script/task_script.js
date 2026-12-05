@@ -1,6 +1,6 @@
-import { API, $, tampilPesan, themeScript, showLoading, hideLoading } from './utils_script.js';
+import { API, $, tampilPesan, themeScript, showLoading, hideLoading, toLocalInputValue } from './utils_script.js';
 import { sidebar_script, checkLogin, loadUsername, loadTeam } from './page_script.js';
-import { apiGet, apiPost, handleError } from './api_script.js';
+import { apiGet, apiPost, apiPut, handleError, loginUrl } from './api_script.js';
 import { loadTasksCard, btnCreateTask } from './taskcard_script.js';
 
 themeScript();
@@ -18,7 +18,10 @@ async function startPage() {
     const params = new URLSearchParams(location.search);
     if (params.get('action') === 'new') {
       showAddView();
-    } else if (params.has('id')) {
+    } else if (params.has('id') && params.get('action') === 'edit') {
+      showEditView(params.get('id'));
+    } 
+    else if (params.has('id')) {
       const id = params.get('id');
       showDetailView(id);
     } else {
@@ -37,6 +40,7 @@ startPage();
 const listView = $('listView');
 const detailView = $('detailView');
 const addView = $('addView');
+const editView = $('editView')
 
 const loadTaskId = (id) => apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
 const loadTaskDetail = (id) => apiGet(`${API}/tasks/${encodeURIComponent(id)}/details`);
@@ -63,13 +67,14 @@ function renderDetail(data, details) {
 
 
 function showOnly(view) {
-  for (const v of [listView, detailView, addView]) v.hidden = (v !== view);
+  for (const v of [listView, detailView, addView, editView]) v.hidden = (v !== view);
 }
 
 
 async function showDetailView(id) {
   showOnly(detailView);
   try {
+    $('btnEditDetail').onclick = () => location.replace(`/task?id=${encodeURIComponent(id)}&action=edit`);
     const [data, details] = await Promise.all([loadTaskId(id), loadTaskDetail(id)]);
     renderDetail(data, details);
   } catch (err) {
@@ -94,7 +99,7 @@ async function showListView() {
 let teamsLoaded = false;
 
 async function loadTeamsOption() {
-  if (teamsLoaded) return;                        // fetch only once
+  if (teamsLoaded) return;
   const select = $('addTeam');
 
   try {
@@ -120,24 +125,30 @@ async function loadTeamsOption() {
 
 
 
+const addDetails = $('addDetails');
+bindDetailList(addDetails);
+
 // ---------- add view ----------
 function showAddView() {
   addDetails.innerHTML = '';
-  ensureTrailingRow();
+  ensureTrailingRow(addDetails);
   showOnly(addView);
   loadTeamsOption();
 }
 
-const addDetails = $('addDetails');
 
-function createDetailRow() {
+function createDetailRow(detail = {}) {
   const row = document.createElement('div');
   row.className = 'detail-row d-flex gap-2 mb-2 align-items-start';
+  if (detail.id) row.dataset.id = detail.id;
   row.innerHTML = `
     <input type="text" class="form-control detail-name" placeholder="Detail name" maxlength="100">
     <input type="text" class="form-control detail-description" placeholder="Description (optional)">
     <button type="button" class="btn btn-outline-danger btn-remove-detail" aria-label="Remove detail">&times;</button>
   `;
+  // set values via the DOM, not the template string, so quotes or HTML in the data can't break the markup
+  row.querySelector('.detail-name').value = detail.name || '';
+  row.querySelector('.detail-description').value = detail.description || '';
   return row;
 }
 
@@ -146,31 +157,30 @@ function rowIsEmpty(row) {
          !row.querySelector('.detail-description').value.trim();
 }
 
-// Keep exactly one empty row at the end
-function ensureTrailingRow() {
-  const last = addDetails.lastElementChild;
-  if (!last || !rowIsEmpty(last)) {
-    addDetails.appendChild(createDetailRow());
-  }
+function ensureTrailingRow(container) {
+  const last = container.lastElementChild;
+  if (!last || !rowIsEmpty(last)) container.appendChild(createDetailRow());
 }
 
-addDetails.addEventListener('input', ensureTrailingRow);
+function bindDetailList(container) {
+  container.addEventListener('input', () => ensureTrailingRow(container));
+  container.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-remove-detail');
+    if (!btn) return;
+    btn.closest('.detail-row').remove();
+    ensureTrailingRow(container);
+  });
+}
 
-addDetails.addEventListener('click', (e) => {
-  const btn = e.target.closest('.btn-remove-detail');
-  if (!btn) return;
-  btn.closest('.detail-row').remove();
-  ensureTrailingRow();
-});
-
-function collectDetails() {
+function collectDetails(container) {
   const details = [];
-  for (const row of addDetails.querySelectorAll('.detail-row')) {
+  for (const row of container.querySelectorAll('.detail-row')) {
+    const id = row.dataset.id || null;
     const name = row.querySelector('.detail-name').value.trim();
     const description = row.querySelector('.detail-description').value.trim();
-    if (!name && !description) continue;          // skip blank rows
+    if (!name && !description && !id) continue;   // blank new row
     if (!name) return { error: 'Each detail needs a name' };
-    details.push({ name, description: description || null });
+    details.push({ id, name, description: description || null });
   }
   return { details };
 }
@@ -201,7 +211,7 @@ $('addForm').addEventListener('submit', async (e) => {
   const teamValue = $('addTeam').value; // "" (Personal) or "3"
   const team_id = teamValue ? Number(teamValue) : null;
 
-  const { details, error } = collectDetails();
+  const { details, error } = collectDetails(addDetails);
   if (error) {
     showAddError(error);
     return;
@@ -220,7 +230,7 @@ $('addForm').addEventListener('submit', async (e) => {
       });
     }
 
-    location.href = `/task?id=${encodeURIComponent(created.id)}`;
+    location.replace(`/task?id=${encodeURIComponent(created.id)}`);
   } catch (err) {
     if (err.status === 401) location.href = loginUrl();
     else {
@@ -235,4 +245,77 @@ $('addForm').addEventListener('submit', async (e) => {
 });
 
 
+// ---------- edit view ----------
+const editDetails = $('editDetails');
+let editingId = null;
+bindDetailList(editDetails);
 
+function showEditError(message) {
+  const warning = $('editWarning');
+  tampilPesan(warning, message);
+  warning.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function showEditView(id) {
+  editingId = id;
+  $('editCancel').href = `/task?id=${encodeURIComponent(id)}`;
+  $('editWarning').hidden = true;
+  $('btnEditSubmit').disabled = false;
+  showLoading();
+  try {
+    const [task, details] = await Promise.all([loadTaskId(id), loadTaskDetail(id)]);
+
+    $('editName').value = task.name || '';
+    $('editDescription').value = task.description || '';
+    $('editDue').value = task.due ? toLocalInputValue(task.due) : '';
+
+    editDetails.innerHTML = '';
+    for (const d of details) editDetails.appendChild(createDetailRow(d));
+    ensureTrailingRow(editDetails);
+
+    showOnly(editView);
+    window.scrollTo(0, 0);
+  } catch (err) {
+    console.error(err);
+    if (err.status === 401) location.href = loginUrl();
+    else location.replace('/task');
+  } finally {
+    hideLoading();
+  }
+}
+
+$('editForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const warning = $('editWarning');
+  const btn = $('btnEditSubmit');
+  warning.hidden = true;
+
+  // ---- collect ----
+  const name = $('editName').value.trim();
+  const description = $('editDescription').value.trim() || null;
+  const dueValue = $('editDue').value;
+  const due_date = dueValue ? new Date(dueValue).toISOString() : null;
+
+  // ---- validate ----
+  if (!name) return showEditError('Name is required');
+  const { details, error } = collectDetails(editDetails);
+  if (error) return showEditError(error);
+
+  // ---- submit ----
+  showLoading();
+  btn.disabled = true;
+  try {
+    await apiPut(`${API}/tasks/${encodeURIComponent(editingId)}`, {
+      name, description, due_date, details
+    });
+    location.replace(`/task?id=${encodeURIComponent(editingId)}`);
+  } catch (err) {
+    if (err.status === 401) location.href = loginUrl();
+    else {
+      showEditError('Could not save the changes. Please try again');
+      btn.disabled = false;
+    }
+  } finally {
+    hideLoading();
+  }
+});

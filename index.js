@@ -265,6 +265,72 @@ app.post(`${API}/tasks/details`, requireLogin, async (req, res) => {
 });
 
 
+app.put(`${API}/tasks/:id`, requireLogin, async (req, res) => {
+  const taskId = Number(req.params.id);
+  const { name, description, due_date, details } = req.body;
+  const userId = req.userId;                      // use whatever your requireLogin sets
+
+  if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'Invalid task id' });
+  if (!name || !name.trim()) return res.status(400).json({ pesan: 'Name is required' });
+  const detailList = Array.isArray(details) ? details : [];
+
+  const client = await db.connect();
+  try {
+    // access check (same rule as /tasks/details)
+    const { rowCount } = await client.query(`
+      SELECT 1 FROM tasks t
+      WHERE t.id = $1
+        AND (
+          (t.team_id IS NULL AND t.owner_id = $2)
+          OR EXISTS (
+            SELECT 1 FROM team_members tm
+            WHERE tm.team_id = t.team_id AND tm.member_id = $2
+          )
+        )`, [taskId, userId]);
+    if (!rowCount) return res.status(404).json({ pesan: 'Task not found' });
+
+    await client.query('BEGIN');
+
+    // 1) the task itself
+    await client.query(
+      `UPDATE tasks SET name = $1, description = $2, due = $3 WHERE id = $4`,
+      [name.trim(), description || null, due_date || null, taskId]
+    );
+
+    // 2) delete details the user removed (anything not in the submitted list)
+    const keepIds = detailList.filter(d => d.id).map(d => d.id);
+    await client.query(
+      `DELETE FROM task_details WHERE task_id = $1 AND id <> ALL($2::bigint[])`,
+      [taskId, keepIds]
+    );
+
+    // 3) update existing, insert new
+    for (const d of detailList) {
+      if (!d.name || !d.name.trim()) continue;
+      if (d.id) {
+        await client.query(
+          `UPDATE task_details SET name = $1, description = $2
+           WHERE id = $3 AND task_id = $4`,
+          [d.name.trim(), d.description || null, d.id, taskId]
+        );
+      } else {
+        await client.query(
+          `INSERT INTO task_details (name, description, task_id) VALUES ($1, $2, $3)`,
+          [d.name.trim(), d.description || null, taskId]
+        );
+      }
+    }
+
+    await client.query('COMMIT');
+    res.json({ id: taskId });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error(err);
+    res.status(500).json({ pesan: 'Terjadi kesalahan di server' });
+  } finally {
+    client.release();
+  }
+});
 
 
 module.exports = app;

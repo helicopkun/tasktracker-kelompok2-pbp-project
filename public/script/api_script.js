@@ -25,8 +25,23 @@ export async function apiPost(url, body) {
   return res.json();
 }
 
+export async function apiPut(url, body) {
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const err = new Error('request failed');
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
 // ---------- Error helper ----------
-function loginUrl() {
+export function loginUrl() {
     return '/login?next=' + encodeURIComponent(location.pathname + location.search);
 }
 

@@ -1,4 +1,15 @@
-import { $, API } from './utils_script.js';
+import { $, API, tampilPesan } from './utils_script.js';
+
+
+
+$('btnLogout').addEventListener('click', async () => {
+    await fetch(`${API}/logout`, {
+      method: 'POST'
+    });
+    clearSession();
+    location.href = '/index';
+});
+
 
 // ---------- cache helpers ----------
 function readCache(key) {

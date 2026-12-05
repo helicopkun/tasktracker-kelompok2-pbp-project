@@ -31,8 +31,7 @@
 }
 
 #addDetails .detail-row:last-child .btn-remove-detail { visibility: hidden; }
-
-#addWarning,
-#addView {
-  scroll-margin-top: 80px;   /* set to your navbar height */
-}
+.detail-list .detail-row:last-child .btn-remove-detail { visibility: hidden; }
+   /* set to your navbar height */
+#addWarning, #addView { scroll-margin-top: 80px; }
+#editWarning, #editView { scroll-margin-top: 80px; }
