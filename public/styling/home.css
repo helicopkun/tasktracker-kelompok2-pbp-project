@@ -1,11 +1,139 @@
-.task-section {
-    border: 2px solid white;
+/* =====================================================================
+   Home - tata letak khusus halaman Home.
+   Warna, tombol, kartu, sidebar, dan topbar ada di style.css.
+   ===================================================================== */
+
+/* ---------- Sidebar: logo dan daftar tim ---------- */
+.sidebar-brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius);
+    object-fit: cover;
 }
 
+/* home_script.js mengisi <tbody id="dataTeam"> dengan <tr><td>.
+   Tabelnya ditampilkan seperti daftar tautan sidebar. */
+.sidebar-teams,
+.sidebar-teams tbody,
+.sidebar-teams tr {
+    display: block;
+    width: 100%;
+    margin: 0;
+    border: 0;
+}
+
+.sidebar-teams td {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-weight: 500;
+    background: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-teams td:hover {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+}
+
+/* Jika isi sel berupa tautan, tautan memenuhi seluruh sel */
+.sidebar-teams td a {
+    display: block;
+    margin: -0.5rem -0.75rem;
+    padding: 0.5rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.sidebar-note {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ---------- Topbar dan judul bagian ---------- */
+.topbar-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+/* ---------- Section Create Task ---------- */
+.create-task-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.75rem;
+}
+
+.create-task-copy {
+    min-width: 0;
+}
+
+.create-task-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.create-task-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.btn-create-task {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.6rem 1.15rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-create-task svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.2;
+}
+
+@media (max-width: 575.98px) {
+    .create-task-section {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem 1.15rem;
+    }
+
+    .btn-create-task {
+        width: 100%;
+    }
+}
+
+/* ---------- Kartu tugas ---------- */
 .task-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0.5rem;
+  gap: 1rem;
 }
 
 .task-card {
@@ -27,3 +155,200 @@
 .task-due.due { color: var(--warning); }
 .task-due.overdue { color: var(--danger); }
 .task-due.modal-ver { margin-inline-end: auto; }
+
+/* Progress bar ikut warna tema, bukan biru Bootstrap */
+.progress {
+    --bs-progress-bg: var(--border);
+    --bs-progress-bar-bg: var(--accent-primary);
+}
+
+/* ---------- Tombol "+" di sebelah label YOUR TEAM ---------- */
+.sidebar-section-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 0.5rem 0.25rem 0;
+}
+
+.sidebar-section-row .sidebar-section {
+    padding: 0 0.75rem;
+}
+
+.sidebar-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 1.15rem;
+    line-height: 1;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-add:hover,
+.sidebar-add:focus-visible {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+}
+
+/* ---------- Modal Manage Team: pilihan (tab) ikut warna tema ---------- */
+.team-options {
+    --bs-nav-pills-border-radius: var(--radius);
+    --bs-nav-link-color: var(--text-secondary);
+    --bs-nav-link-hover-color: var(--text-primary);
+    --bs-nav-pills-link-active-bg: var(--accent-primary);
+    --bs-nav-pills-link-active-color: var(--bg-main);
+    gap: 0.25rem;
+}
+
+.team-options .nav-link {
+    font-weight: 500;
+}
+
+/* =====================================================================
+   Sidebar bisa dibuka/tutup (pola Gemini / Claude)
+   - Desktop (>= 768px): menciut menjadi rail ikon 64px, menekan tombol lagi melebarkan
+   - Layar kecil (< 768px): jadi drawer yang meluncur dari kiri + latar gelap
+   Status diatur oleh sidebar_script.js lewat kelas .is-collapsed / .is-open
+   ===================================================================== */
+
+.sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+}
+
+.sidebar-head .sidebar-brand {
+    min-width: 0;
+    padding: 0.25rem 0.5rem;
+}
+
+.sidebar-label { white-space: nowrap; }
+.sidebar-link svg { flex-shrink: 0; }
+
+.sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-secondary);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-toggle:hover,
+.sidebar-toggle:focus-visible {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+}
+
+.sidebar { overflow-x: hidden; }
+.sidebar-backdrop { display: none; }
+.app-shell { transition: grid-template-columns 0.2s ease; }
+
+/* ---------- Desktop: rail ikon ---------- */
+@media (min-width: 768px) {
+    .app-shell.is-collapsed { --sidebar-w: 64px; }
+
+    .is-collapsed .sidebar {
+        align-items: center;
+        padding-inline: 0.5rem;
+    }
+
+    .is-collapsed .sidebar-head {
+        flex-direction: column;
+        padding-bottom: 0.5rem;
+    }
+
+    .is-collapsed .sidebar-head .sidebar-brand { padding: 0.25rem; }
+
+    /* Teks, label bagian, dan daftar tim disembunyikan; ikon tetap */
+    .is-collapsed .sidebar-label,
+    .is-collapsed .sidebar-section,
+    .is-collapsed .sidebar-teams,
+    .is-collapsed .sidebar-note { display: none; }
+
+    .is-collapsed .sidebar-link {
+        width: 100%;
+        justify-content: center;
+        padding: 0.6rem;
+    }
+
+    .is-collapsed .sidebar-section-row {
+        justify-content: center;
+        padding: 0.5rem 0;
+    }
+
+    .is-collapsed .sidebar-add {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* ---------- Layar kecil: drawer ---------- */
+@media (max-width: 767.98px) {
+    .app-shell { grid-template-columns: minmax(0, 1fr); }
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 1040;
+        width: min(280px, 85vw);
+        height: 100vh;
+        height: 100dvh;
+        flex-direction: column;
+        align-items: stretch;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 1rem 0.75rem;
+        border-right: 1px solid var(--border);
+        border-bottom: 0;
+        transform: translateX(-100%);
+        visibility: hidden;                         /* tertutup = tidak bisa difokus lewat Tab */
+        transition: transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .app-shell.is-open .sidebar {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.2s ease, visibility 0s;
+    }
+
+    .sidebar .sidebar-section { display: block; }
+
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1030;
+        background: rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .app-shell.is-open .sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .topbar { padding: 0 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-shell,
+    .sidebar,
+    .sidebar-backdrop { transition: none; }
+}

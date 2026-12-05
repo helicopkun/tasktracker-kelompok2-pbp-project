@@ -2,6 +2,7 @@ export const $ = id => document.getElementById(id);
 export const API = '/api/task-track';
 
 export function tampilPesan(el, teks) { // tampilPesan($('id'), 'string pesan')
+  el.hidden = false;
   el.textContent = teks;
 }
 
@@ -14,8 +15,18 @@ export function makeEl(tag, className, text) {
 
 export function dueText(due) {
   if (!due) return 'No due date';
-  const days = Math.ceil((new Date(due) - Date.now()) / 86400000);
-  if (days < 0) return `Overdue ${-days} day(s)`;
+
+  const dueDate = new Date(due);
+  const now = new Date();
+
+  if (dueDate < now) {
+    const days = Math.floor((now - dueDate) / 86400000);
+    return days ? `Overdue ${days} day(s)` : 'Overdue';
+  }
+
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = Math.round((startOfDay(dueDate) - startOfDay(now)) / 86400000);
+
   if (days === 0) return 'Due today';
   const months = Math.floor(days / 30);
   return months ? `Due in ${months} mo, ${days % 30} d` : `Due in ${days} day(s)`;
@@ -42,9 +53,15 @@ export function makeProgress(done, total) {
 export function pisahWaktu(iso) {
   const d = new Date(iso);
   return {
-    tanggal: d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'}),
-    jam: d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }),
+    tanggal: d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+    jam: d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
   };
+}
+
+export function toLocalInputValue(iso) {
+  const d = new Date(iso);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
 }
 
 /* ---------- LOADING SCREEN ---------- */
@@ -71,11 +88,31 @@ export function btnScript (id, message) {
 /* ---------- LIGHT / DARK TOGGLE ---------- */
 const root = document.documentElement;
 
+
 function applyTheme(theme, toggleBtn) {
-  root.setAttribute('data-bs-theme', theme);   // 'light' or 'dark'
-  if (toggleBtn) toggleBtn.textContent = theme === 'light' ? '☀️' : '🌙';
-  try { localStorage.setItem('theme', theme); } catch (e) {}
+  root.setAttribute('data-bs-theme', theme);
+
+  if (toggleBtn) {
+    const icon = theme === 'light' ? 'moon' : 'sun';
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
+
+    toggleBtn.innerHTML = `<i data-lucide="${icon}"></i>`;
+
+    toggleBtn.setAttribute('aria-label', `Switch to ${nextTheme} mode`);
+    toggleBtn.setAttribute('title', `Switch to ${nextTheme} mode`);
+
+    if (window.lucide) {
+      window.lucide.createIcons({
+        root: toggleBtn
+      });
+    }
+  }
+
+  try {
+    localStorage.setItem('theme', theme);
+  } catch (e) {}
 }
+
 
 export function themeScript() {
   const toggleBtn = document.getElementById('themeToggle'); // may not exist on this page
@@ -90,3 +127,4 @@ export function themeScript() {
     applyTheme(isLight ? 'dark' : 'light', toggleBtn);
   });
 }
+

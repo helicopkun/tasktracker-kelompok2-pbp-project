@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const app = express();
 
 const db = require('./database');
+
 const API = '/api/task-track'
 const path = require('path');
 
@@ -23,12 +24,12 @@ app.post(`${API}/login`, async (req, res) => {
     );
     if (!rows.length) return res.status(400).json({ pesan: 'Username atau password salah' });
 
-    const token = jwt.sign({ uid: rows[0].id }, process.env.JWT_SECRET, { expiresIn: '30d' });
+    const token = jwt.sign({ uid: rows[0].id }, process.env.JWT_SECRET, { expiresIn: '1d' });
     res.cookie('token', token, {
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
-      maxAge: 1000 * 60 * 60 * 24 * 30,
+      maxAge: 1000 * 60 * 60 * 24 * 1,
     });
     res.json({ username });
 
@@ -70,7 +71,7 @@ app.post(`${API}/logout`, (req, res) => {
 });
 
 
-//Security Login
+//Security Login | Middleware
 function requireLogin(req, res, next) {
   try {
     const payload = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
@@ -81,7 +82,7 @@ function requireLogin(req, res, next) {
   }
 }
 
-//Require login API
+//Require login APIs
 app.get(`${API}/me`, requireLogin, async (req, res) => {
   try {
     const { rows } = await db.query(
@@ -162,7 +163,7 @@ app.get(`${API}/tasks/:taskId/details`, requireLogin, async (req, res) => {
   if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'Task id tidak valid' });
   
   try {
-    const access = await db.query(`
+    const { rowCount } = await db.query(`
     SELECT 1 FROM tasks t
     WHERE t.id = $1
       AND (
@@ -173,7 +174,7 @@ app.get(`${API}/tasks/:taskId/details`, requireLogin, async (req, res) => {
         )
       )`, [taskId, req.userId]);
 
-    if (access.rows.length === 0) return res.status(404).json({ pesan: 'Task tidak ditemukan' });
+    if (!rowCount) return res.status(404).json({ pesan: 'Task tidak ditemukan' });
 
     const { rows } = await db.query(
       'SELECT * FROM task_details WHERE task_id = $1 ORDER BY done ASC',
@@ -190,7 +191,7 @@ app.get(`${API}/tasks/:taskId/details`, requireLogin, async (req, res) => {
 app.get(`${API}/teams`, requireLogin, async (req, res) => {
   try {
     const query = `
-    SELECT t.name, t.id
+    SELECT t.*
     FROM teams t
     JOIN team_members tm ON t.id = tm.team_id
     WHERE tm.member_id = $1
@@ -207,5 +208,63 @@ app.get(`${API}/teams`, requireLogin, async (req, res) => {
 if (!process.env.VERCEL) {
   app.listen(3000, () => console.log('http://localhost:3000'));
 }
+
+
+app.post(`${API}/tasks`, requireLogin, async (req, res) => {
+  const { name, due_date, description, team_id } = req.body;
+  const owner_id = req.userId;
+
+  if (!name || !name.trim()) {
+    return res.status(400).json({ pesan: 'Name is required' });
+  }
+
+  try {
+    const query = `
+    INSERT INTO tasks (name, due, description, owner_id, team_id)
+    VALUES ($1, $2, $3, $4, $5) RETURNING id
+    `;
+    const { rows } = await db.query(query, [name, due_date || null, description || null, owner_id, team_id || null])
+    res.status(201).json(rows[0]); //for location.href(id)
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Terjadi kesalahan di server'})
+  }
+});
+
+app.post(`${API}/tasks/details`, requireLogin, async (req, res) => {
+  const { name, description, task_id } = req.body;
+
+  if (!name || !name.trim()) {
+    return res.status(400).json({ pesan: 'Name is required' });
+  }
+  try {
+    const { rowCount } = await db.query(`
+      SELECT 1 FROM tasks t
+      WHERE t.id = $1
+        AND (
+          (t.team_id IS NULL AND t.owner_id = $2)
+          OR EXISTS (
+            SELECT 1 FROM team_members tm
+            WHERE tm.team_id = t.team_id AND tm.member_id = $2
+          )
+        )`, [task_id, req.userId]);
+        
+    if (!rowCount) return res.status(404).json({ pesan: 'Task not found' });
+
+    const query = `
+    INSERT INTO task_details (name, description, task_id) VALUES ($1, $2, $3)
+    `;
+    await db.query(query, [name, description || null, task_id]);
+    res.status(201).json({ ok: true });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Terjadi kesalahan di server'})
+  }
+});
+
+
+
 
 module.exports = app;

@@ -1,0 +1,188 @@
+import { $, API } from './utils_script.js';
+
+// ---------- cache helpers ----------
+function readCache(key) {
+  const v = localStorage.getItem(key);
+  if (!v || v === 'null' || v === 'undefined') return null;
+  return v;
+}
+
+// ---------- username ----------
+function renderUsername(name) {
+  $('username').textContent = name;
+}
+
+export async function loadUsername({ force = false } = {}) {
+  const cached = readCache('username');
+  if (cached && !force) {
+    renderUsername(cached);
+    return;
+  }
+  try {
+    const res = await fetch(`${API}/me`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.pesan || 'Gagal mengambil data');
+
+    renderUsername(data.username);
+    localStorage.setItem('username', data.username);
+  } catch (err) {
+    renderUsername(err.message);          // FIX: was data.pesan (data is out of scope here)
+    localStorage.removeItem('username');
+  }
+}
+
+// ---------- team ----------
+const tableTeam = $('dataTeam');
+
+function loadTeamHelper(data) {
+  if (data.length === 0) {
+    $('pesanTeamTABLE').hidden = false;
+    tampilPesan($('pesanTeamTABLE'), 'Belum ada team');
+    return;
+  }
+  displayTeam(data);
+  $('pesanTeamTABLE').hidden = true;
+}
+
+export async function loadTeam({ force = false } = {}) {
+  const cached = readCache('teams');
+  if (cached && !force) {
+    try {
+      loadTeamHelper(JSON.parse(cached));
+      return;
+    } catch {
+      localStorage.removeItem('teams'); // corrupted cache, fall through to fetch
+    }
+  }
+  try {
+    const res = await fetch(`${API}/teams`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.pesan || 'Gagal mengambil data');
+
+    localStorage.setItem('teams', JSON.stringify(data));
+    loadTeamHelper(data);
+  } catch (error) {
+    $('pesanTeamTABLE').hidden = false;
+    tampilPesan($('pesanTeamTABLE'), error.message);
+    localStorage.removeItem('teams');
+  }
+}
+
+function displayTeam(data) {
+  tableTeam.replaceChildren();
+  data.forEach(d => {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    const a = document.createElement('a');
+    a.textContent = d.name;
+    a.href = `/team?id=${d.id}`;
+    td.appendChild(a);
+    tr.appendChild(td);
+    tableTeam.appendChild(tr);
+    });
+}
+
+// ---------- auth ----------
+export async function checkLogin() {
+  const res = await fetch(`${API}/me`);
+  if (res.ok) return true;
+
+  const err = new Error('Login check failed');
+  err.status = res.status;
+  throw err;
+}
+
+export function clearSession() {
+  localStorage.removeItem('username');
+  localStorage.removeItem('teams');
+  // add other cached keys here
+}
+
+
+const shell = document.querySelector('.app-shell');
+
+export function sidebar_script() {
+  if (shell) {
+      const KEY = 'sidebarCollapsed';
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const toggles = document.querySelectorAll('[data-sidebar-toggle]');
+      const topToggle = document.querySelector('.topbar [data-sidebar-toggle]');
+      const sideToggle = document.querySelector('.sidebar [data-sidebar-toggle]');
+      const mobile = window.matchMedia('(max-width: 767.98px)');
+
+      function readCollapsed() {
+          try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
+      }
+
+      function saveCollapsed(value) {
+          try { localStorage.setItem(KEY, value ? '1' : '0'); } catch { /* storage diblokir: abaikan */ }
+      }
+
+      function isOpen() {
+          return mobile.matches
+              ? shell.classList.contains('is-open')
+              : !shell.classList.contains('is-collapsed');
+      }
+
+      // Sinkronkan aria-expanded, teks tooltip, dan nama menu saat rail ikon
+      function render() {
+          const open = isOpen();
+          const label = open ? 'Close sidebar' : 'Open sidebar';
+          toggles.forEach((btn) => {
+              btn.setAttribute('aria-expanded', String(open));
+              btn.setAttribute('aria-label', label);
+              btn.title = label;
+          });
+
+          const rail = !mobile.matches && shell.classList.contains('is-collapsed');
+          shell.querySelectorAll('.sidebar-link').forEach((link) => {
+              const text = link.querySelector('.sidebar-label')?.textContent.trim();
+              if (rail && text) link.title = text;
+              else link.removeAttribute('title');
+          });
+      }
+
+      function setDrawer(open) {
+          shell.classList.toggle('is-open', open);
+          render();
+      }
+
+      toggles.forEach((btn) => {
+          btn.addEventListener('click', () => {
+              if (mobile.matches) {
+                  const open = !shell.classList.contains('is-open');
+                  setDrawer(open);
+                  (open ? sideToggle : topToggle)?.focus();
+              } else {
+                  const collapsed = shell.classList.toggle('is-collapsed');
+                  saveCollapsed(collapsed);
+                  render();
+              }
+          });
+      });
+
+      // Tutup drawer: klik latar gelap, tekan Esc, atau pilih tautan/tombol di sidebar
+      backdrop?.addEventListener('click', () => setDrawer(false));
+
+      document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && mobile.matches && shell.classList.contains('is-open')) {
+              setDrawer(false);
+              topToggle?.focus();
+          }
+      });
+
+      sidebar?.addEventListener('click', (e) => {
+          if (mobile.matches && e.target.closest('a, .sidebar-add')) setDrawer(false);
+      });
+
+      // Pindah ukuran layar: drawer selalu tertutup saat kembali ke desktop
+      mobile.addEventListener('change', () => {
+          shell.classList.remove('is-open');
+          render();
+      });
+
+      if (readCollapsed()) shell.classList.add('is-collapsed');
+      render();
+  }
+}

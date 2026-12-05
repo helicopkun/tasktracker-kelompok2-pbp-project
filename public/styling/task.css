@@ -1,0 +1,38 @@
+.task-section {
+  width: 100%;
+  padding: 1rem 0;
+}
+.list-actions {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.btn-task-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.btn-task-action svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+
+#addDetails .detail-row:last-child .btn-remove-detail { visibility: hidden; }
+
+#addWarning,
+#addView {
+  scroll-margin-top: 80px;   /* set to your navbar height */
+}
