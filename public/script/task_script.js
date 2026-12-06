@@ -1,4 +1,4 @@
-import { API, $, tampilPesan, themeScript, showLoading, hideLoading, toLocalInputValue } from './utils_script.js';
+import { API, $, tampilPesan, themeScript, showLoading, hideLoading, toLocalInputValue, makeEl } from './utils_script.js';
 import { sidebar_script, checkLogin, loadUsername, loadTeam } from './page_script.js';
 import { apiGet, apiPost, apiPut, handleError, loginUrl } from './api_script.js';
 import { loadTasksCard, btnCreateTask } from './taskcard_script.js';
@@ -16,7 +16,10 @@ async function startPage() {
 
     //Tambahan pageload
     const params = new URLSearchParams(location.search);
-    if (params.get('action') === 'new') {
+    if (params.get('action') === 'new' && params.has('team')) {
+      const teamId = params.get('team');
+      showAddView(teamId);
+    } else if (params.get('action') === 'new') {
       showAddView();
     } else if (params.has('id') && params.get('action') === 'edit') {
       showEditView(params.get('id'));
@@ -40,7 +43,7 @@ startPage();
 const listView = $('listView');
 const detailView = $('detailView');
 const addView = $('addView');
-const editView = $('editView')
+const editView = $('editView');
 
 const loadTaskId = (id) => apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
 const loadTaskDetail = (id) => apiGet(`${API}/tasks/${encodeURIComponent(id)}/details`);
@@ -73,12 +76,15 @@ function showOnly(view) {
 
 async function showDetailView(id) {
   showOnly(detailView);
+  showLoading();
   try {
     $('btnEditDetail').onclick = () => location.replace(`/task?id=${encodeURIComponent(id)}&action=edit`);
     const [data, details] = await Promise.all([loadTaskId(id), loadTaskDetail(id)]);
     renderDetail(data, details);
   } catch (err) {
     handleError(err);
+  } finally {
+    hideLoading();
   }
 }
 
@@ -98,27 +104,47 @@ async function showListView() {
 // ---------- add view ----------
 let teamsLoaded = false;
 
-async function loadTeamsOption() {
+async function loadTeamsOption(id) {
   if (teamsLoaded) return;
   const select = $('addTeam');
 
-  try {
-    const teams = await apiGet(`${API}/teams`);
-
-    // keep the "Personal" option, remove anything added earlier
-    select.querySelectorAll('option:not([value=""])').forEach(o => o.remove());
-
-    for (const team of teams) {
+  if (id) {
+    try {
+      const team = await apiGet(`${API}/teams/${id}`)
       const opt = document.createElement('option');
       opt.value = team.id;
       opt.textContent = team.name;
-      select.appendChild(opt);
+        
+      select.replaceChildren(opt);
+      select.disabled = true;
+      teamsLoaded = true;
+    } catch (err) {
+      if (err.status === 401) location.href = loginUrl();
+      if (err.status === 404) showAddError('This team doesnt exist or you dont have access to it');
+      select.replaceChildren();
+      [...$('addForm').elements].forEach(el => el.disabled = true);
     }
-    teamsLoaded = true;
-  } catch (err) {
-    if (err.status === 401) location.href = loginUrl();
-    // otherwise "Personal" stays usable; teamsLoaded stays false so the next visit retries
+
+
+  } else {
+    try {
+      const teams = await apiGet(`${API}/teams`);
+
+      // keep the "Personal" option, remove anything added earlier
+      select.querySelectorAll('option:not([value=""])').forEach(o => o.remove());
+
+      for (const team of teams) {
+        const opt = document.createElement('option');
+        opt.value = team.id;
+        opt.textContent = team.name;
+        select.appendChild(opt);
+      }
+      teamsLoaded = true;
+    } catch (err) {
+      if (err.status === 401) location.href = loginUrl();
+    }
   }
+  
 }
 
 
@@ -129,11 +155,11 @@ const addDetails = $('addDetails');
 bindDetailList(addDetails);
 
 // ---------- add view ----------
-function showAddView() {
+function showAddView(teamId) {
   addDetails.innerHTML = '';
   ensureTrailingRow(addDetails);
   showOnly(addView);
-  loadTeamsOption();
+  loadTeamsOption(teamId);
 }
 
 

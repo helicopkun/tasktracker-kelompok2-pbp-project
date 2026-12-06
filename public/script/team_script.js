@@ -1,5 +1,8 @@
-import { API, $, tampilPesan, themeScript, showLoading, hideLoading } from './utils_script.js';
+import { API, $, tampilPesan, themeScript, showLoading, hideLoading, makeEl } from './utils_script.js';
 import { sidebar_script, checkLogin, loadUsername, loadTeam } from './page_script.js';
+import { apiGet, apiPost, apiPut, handleError, loginUrl } from './api_script.js';
+import { createTeamCard } from './teamcard_script.js';
+import { loadTasksCard } from './taskcard_script.js';
 
 themeScript();
 sidebar_script();
@@ -13,15 +16,24 @@ async function startPage() {
 
 
     //Tambahan pageload
-    // const params = new URLSearchParams(location.search);
-    // if (params.get('action') === 'new') {
-    //   showAddView();
-    // } else if (params.has('id')) {
-    //   const id = params.get('id');
-    //   showDetailView(id);
-    // } else {
-    //   showListView();
-    // }
+    const params = new URLSearchParams(location.search);
+    if (params.get('action') === 'new') {
+      showCreateView();
+
+    } else if (params.get('action') === 'join') {
+      showJoinView();
+
+    } else if (params.has('id') && params.get('action') === 'edit') {
+      const id = params.get('id');
+      showEditView(id);
+
+    } else if (params.has('id')) {
+      const id = params.get('id');
+      showDetailView(id);
+
+    } else {
+      showListView();
+    }
 
   } catch (err) {
     handleError(err)
@@ -29,3 +41,187 @@ async function startPage() {
 }
 
 startPage();
+
+const listView = $('listView');
+const detailView = $('detailView');
+const createView = $('createView');
+const joinView = $('joinView');
+const editView = $('editView');
+
+function showOnly(view) {
+  for (const v of [listView, detailView, createView, joinView, editView]) v.hidden = (v !== view);
+}
+
+async function showListView() {
+  showOnly(listView);
+  const teams = await apiGet(`${API}/teams-card`);
+  $('teamContainer').replaceChildren(...teams.map(createTeamCard));
+}
+
+async function showDetailView(id) {
+  showOnly(detailView);
+  showLoading();
+  try {
+    const data = await apiGet(`${API}/teams/${encodeURIComponent(id)}`);
+    renderDetail(data);
+
+    loadTasksCard('team', {
+      url: `${API}/teams/${encodeURIComponent(id)}/tasks`,
+      normalize: (rows) => rows.map((t) => ({
+        ...t,
+        owner: t.owner_username,
+        team_id: null,   // null makes the card show the username instead of "From: ..."
+        total: t.details.length,
+        done: t.details.filter((d) => d.done).length,
+      })),
+    });
+  } catch (err) {
+    handleError(err);
+  } finally {
+    hideLoading();
+  }
+}
+
+function showCreateView() {
+  showOnly(createView);
+}
+
+function showJoinView() {
+  showOnly(joinView);
+}
+
+function showEditView(id) {
+  showOnly(editView);
+  $('editCancel').href = `/team?id=${encodeURIComponent(id)}`;
+}
+
+function createAvatar(member) {
+  const box = makeEl('span', 'team-member-icon');
+
+  const fallback = () => {
+    const icon = makeEl('i', 'bi bi-person-fill');
+    icon.setAttribute('aria-hidden', 'true');
+    box.replaceChildren(icon);
+  };
+
+  if (member.avatar_url) {
+    const img = document.createElement('img');
+    img.src = member.avatar_url;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = fallback;
+    box.append(img);
+  } else {
+    fallback();
+  }
+  return box;
+}
+
+function createMemberItem(member) {
+  const li = makeEl('li', 'team-member-item');
+
+  const identity = makeEl('div', 'team-member-identity');
+
+  identity.append(createAvatar(member), makeEl('span', 'team-member-name', member.name));
+
+  li.append(identity, makeEl('span', 'team-member-role', member.role));
+  return li;
+}
+
+function renderDetail(data) {
+  $('detailTeamName').textContent = data.name;
+
+  // join_code can be null if you hid it from non-leaders
+  $('detailTeamCode').textContent = data.join_code ? `Code: ${data.join_code}` : '';
+
+  $('memberCount').textContent = data.members.length;
+  $('memberList').replaceChildren(...data.members.map(createMemberItem));
+
+  const isLeader = data.my_role === 'leader';   // use whatever value your role column stores
+  const btnEditTeam = $('btnEditTeam');
+  btnEditTeam.hidden   = !isLeader;
+  $('btnDeleteTeam').hidden = !isLeader;
+  $('btnLeaveTeam').hidden  = isLeader;
+
+  btnEditTeam.onclick = () => location.replace(`/team?id=${encodeURIComponent(data.id)}&action=edit`);
+
+}
+
+
+(function initMemberSidebar() {
+    const layout = document.getElementById('teamDetailLayout');
+    const sidebar = document.getElementById('memberSidebar');
+    const backdrop = document.getElementById('memberSidebarBackdrop');
+    const btnToggle = document.getElementById('btnToggleMembers');
+    const btnClose = document.getElementById('btnCloseMembers');
+    if (!layout || !sidebar || !btnToggle) return;
+
+    const mq = window.matchMedia('(max-width: 991.98px)');
+
+    function syncAria() {
+        const expanded = mq.matches
+            ? sidebar.classList.contains('is-open')
+            : !layout.classList.contains('is-members-collapsed');
+        btnToggle.setAttribute('aria-expanded', String(expanded));
+    }
+
+    function toggleSidebar() {
+        if (mq.matches) {
+            const open = !sidebar.classList.contains('is-open');
+            sidebar.classList.toggle('is-open', open);
+            backdrop?.classList.toggle('is-open', open);
+        } else {
+            layout.classList.toggle('is-members-collapsed');
+        }
+        syncAria();
+    }
+
+    function closeSidebar() {
+        if (mq.matches) {
+            sidebar.classList.remove('is-open');
+            backdrop?.classList.remove('is-open');
+        } else {
+            layout.classList.add('is-members-collapsed');
+        }
+        syncAria();
+    }
+
+    btnToggle.addEventListener('click', toggleSidebar);
+    btnClose?.addEventListener('click', closeSidebar);
+    backdrop?.addEventListener('click', closeSidebar);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mq.matches && sidebar.classList.contains('is-open')) {
+            closeSidebar();
+        }
+    });
+    mq.addEventListener('change', () => {
+        sidebar.classList.remove('is-open');
+        backdrop?.classList.remove('is-open');
+        syncAria();
+    });
+    syncAria();
+})();
+
+
+// const li = document.createElement('li');
+// li.className = 'team-member-item';
+
+// const identity = document.createElement('div');
+// identity.className = 'team-member-identity';
+
+// const icon = document.createElement('i');
+// icon.className = 'bi bi-person-fill team-member-icon';
+// icon.setAttribute('aria-hidden', 'true');
+
+// const nameMember = document.createElement('span');
+// nameMember.className = 'team-member-name';
+// nameMember.textContent = member.name;
+
+// identity.append(icon, nameMember);
+
+// const role = document.createElement('span');
+// role.className = 'team-member-role';
+// role.textContent = member.role;
+
+// li.append(identity, role);
+// memberList.appendChild(li);

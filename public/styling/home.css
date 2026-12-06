@@ -61,6 +61,21 @@
     font-weight: 600;
 }
 
+.topbar-clock {
+    align-items: center;
+    gap: 0.45rem;
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.topbar-clock-sep {
+    color: var(--text-muted);
+}
+
 .section-head {
     display: flex;
     align-items: center;
@@ -72,6 +87,69 @@
 .section-title {
     margin: 0;
     font-size: 1.25rem;
+}
+
+/* ---------- Ringkasan statistik ---------- */
+.stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.95rem 1.15rem;
+}
+
+.stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius);
+    flex-shrink: 0;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+}
+
+.stat-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.stat-icon-total { color: var(--accent-primary); }
+.stat-icon-progress { color: var(--warning); }
+.stat-icon-done { color: var(--success); }
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.2;
+}
+
+.stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+    .stats-strip {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
 }
 
 /* ---------- Section Create Task ---------- */
@@ -351,4 +429,49 @@
     .app-shell,
     .sidebar,
     .sidebar-backdrop { transition: none; }
+}
+
+/* ---------- Modal Manage Team: Join / Create choices ---------- */
+#teamModal .modal-content {
+    --bs-modal-bg: var(--bg-card);
+    --bs-modal-color: var(--text-primary);
+    --bs-modal-border-color: var(--border);
+    --bs-modal-border-radius: var(--radius-lg);
+    --bs-modal-header-border-color: var(--border);
+}
+
+.team-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.team-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 1.1rem;
+    background-color: var(--bg-main);   /* contrast against the modal's card background */
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.team-choice:hover { color: var(--text-primary); }
+
+.team-choice .stat-icon { margin-bottom: 0.25rem; }
+
+.team-choice-title {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.team-choice-desc {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 575.98px) {
+    .team-choice-grid { grid-template-columns: 1fr; }
 }

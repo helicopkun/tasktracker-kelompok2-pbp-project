@@ -1,0 +1,696 @@
+/* =====================================================================
+   Team - tata letak khusus halaman Team.
+   Warna, tombol, kartu, sidebar, dan topbar mengikuti style.css & home.css.
+   ===================================================================== */
+
+.team-section {
+    width: 100%;
+    padding: 0.5rem 0 1.5rem;
+}
+
+/* ---------- Baris tombol Create & Join Team ---------- */
+.team-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.btn-team-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.05rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-team-action svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.2;
+}
+
+/* ---------- List kartu tim (full-width ujung ke ujung & lebih lega) ---------- */
+/* ---------- List kartu tim (layout 2 sisi: kiri & kanan) ---------- */
+.team-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    width: 100%;
+}
+
+.team-card {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(280px, 440px) auto;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    min-height: 96px;
+    padding: 1.25rem 1.5rem;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.team-card:hover .team-card-arrow {
+    color: var(--accent-primary);
+    transform: translateX(3px);
+}
+
+/* ---------- Stretched link: whole card opens the team ---------- */
+.team-card { position: relative; }
+
+.team-card-link {
+    color: inherit;
+    text-decoration: none;
+}
+.team-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+}
+.team-card-link:focus-visible { outline: none; }
+.team-card-link:focus-visible::after {
+    outline: 2px solid var(--accent-soft);
+    outline-offset: 2px;
+}
+
+/* ---------- Task count (x/y) ---------- */
+.team-task-count {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+.team-task-count-icon { display: inline-flex; color: var(--success); }
+.team-task-count.is-empty { color: var(--text-muted); }
+
+/* ---------- Right column: urgent task ---------- */
+.team-card-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 0 0 min(320px, 40%);
+    min-width: 0;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border);
+}
+
+/* spacing comes from the flex gap, so drop per-element margins
+   (also covers the skeleton-text margins) */
+.team-card .team-card-right > * { margin: 0; }
+
+.team-urgent-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* ---------- "View task" button ---------- */
+.team-task-btn {
+    position: relative;
+    z-index: 2;              /* above the stretched team link */
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.75rem 3.0rem;
+    font-size: 0.8rem;
+    text-decoration: none;
+}
+.team-task-btn svg { width: 14px; height: 14px; }
+
+/* ---------- Small screens: stack, divider moves to the top ---------- */
+@media (max-width: 767.98px) {
+    .team-card { flex-direction: column; align-items: stretch; }
+    .team-card-right {
+        flex: none;
+        padding-left: 0;
+        padding-top: 1rem;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+    }
+    .team-card-arrow { display: none; }
+}
+
+/* Sisi kiri: avatar + nama tim, role, total task tim */
+.team-card-left {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    min-width: 0;
+}
+
+.team-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius);
+    flex-shrink: 0;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    color: var(--accent-primary);
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+}
+
+.team-card-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.team-name {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.team-meta {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-transform: capitalize;
+}
+
+.team-task-count {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+/* Sisi kanan: status + nama task paling urgent + tanggal + progress keseluruhan */
+.team-card-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.65rem;
+    min-width: 0;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--border-subtle);
+}
+
+.team-due {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    min-width: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.team-due .badge-status {
+    flex-shrink: 0;
+}
+
+.team-due-task {
+    min-width: 0;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.team-due-date {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--text-secondary);
+}
+
+.team-due-sep {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+.team-due.is-empty {
+    color: var(--text-muted);
+}
+
+/* Progress keseluruhan tim */
+.team-progress {
+    margin: 0;
+}
+
+.team-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.75rem;
+}
+
+.team-progress-label {
+    color: var(--text-secondary);
+}
+
+.team-progress-pct {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.team-progress.is-progress .progress { --bs-progress-bar-bg: var(--warning); }
+.team-progress.is-done .progress     { --bs-progress-bar-bg: var(--success); }
+
+.team-card-arrow {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+a.team-card:hover .team-card-arrow,
+button.team-card:hover .team-card-arrow {
+    color: var(--accent-primary);
+    transform: translateX(3px);
+}
+
+/* Skeleton spacing override */
+.skeleton-card .skeleton-text {
+    margin-bottom: 0;
+}
+.skeleton-card .team-card-info {
+    gap: 0.45rem;
+}
+.skeleton-card .team-task-count {
+    margin-top: 0;
+}
+
+.team-note {
+    margin-top: 1rem;
+    margin-bottom: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* ---------- Detail View: header & layout 2 kolom ---------- */
+.team-detail-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.team-detail-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.btn-team-back {
+    flex-shrink: 0;
+}
+
+.team-detail-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.team-detail-code {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-family: monospace;
+}
+
+.team-detail-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+
+.team-tasks-pane {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+/* ---------- Sidebar Member di sisi kanan (collapsible) ---------- */
+.team-members-pane {
+    flex: 0 0 280px;
+    width: 280px;
+    position: sticky;
+    top: calc(var(--topbar-h) + 1rem);
+    max-height: calc(100vh - var(--topbar-h) - 2rem);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.15rem;
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: width 0.25s ease, flex-basis 0.25s ease, opacity 0.18s ease,
+                padding 0.25s ease, border-color 0.2s ease;
+}
+
+/* State collapsed di desktop */
+.team-detail-layout.is-members-collapsed {
+    gap: 0;
+}
+
+.team-detail-layout.is-members-collapsed .team-members-pane {
+    flex-basis: 0;
+    width: 0;
+    max-height: 0;
+    padding: 0;
+    border-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.team-members-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.team-members-head-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.team-members-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.team-member-count {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+}
+
+.btn-members-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex-shrink: 0;
+    font-size: 0.85rem;
+}
+
+.team-member-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.team-member-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+.team-member-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.team-member-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    color: var(--accent-primary);
+    font-size: 0.9rem;
+}
+
+.team-member-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.team-member-role {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+}
+
+.team-members-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+}
+
+.member-sidebar-backdrop {
+    display: none;
+}
+
+/* ---------- Form Views (#editView, #joinView, #createView) ---------- */
+.team-form-wrapper {
+    max-width: 600px;
+}
+
+.team-form-card {
+    padding: 1.5rem 1.75rem;
+}
+
+.team-form-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.team-form-subtitle {
+    margin: 0 0 1.25rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.team-edit-members {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.team-edit-member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+}
+
+.team-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 991.98px) {
+    .team-detail-layout {
+        display: block;
+    }
+
+    .team-members-pane,
+    .team-detail-layout.is-members-collapsed .team-members-pane {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1045;
+        width: min(300px, 85vw);
+        max-height: 100vh;
+        padding: 1.25rem;
+        border: 0;
+        border-left: 1px solid var(--border);
+        border-radius: 0;
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+    }
+
+    .team-members-pane.is-open {
+        transform: translateX(0);
+    }
+
+    .member-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        background: rgba(10, 12, 13, 0.55);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .member-sidebar-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+@media (max-width: 767.98px) {
+    .team-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.9rem 1rem;
+        padding: 1.1rem 1.15rem;
+    }
+
+    .team-card-left {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .team-card-right {
+        grid-column: 1;
+        grid-row: 2;
+        padding-left: 0;
+        padding-top: 0.8rem;
+        border-left: 0;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .team-card-arrow {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+
+    .team-due {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .team-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-team-action {
+        width: 100%;
+    }
+
+    .team-card {
+        padding: 1.1rem 1.15rem;
+        min-height: 80px;
+    }
+
+    .team-form-card {
+        padding: 1.25rem;
+    }
+}
+
+/* ---------- Due line (task name, countdown badge, date) ---------- */
+.team-due {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.team-due-task {
+    max-width: 100%;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.team-due-sep { color: var(--text-muted); }
+.team-due.is-empty { color: var(--text-muted); }
+
+/* ---------- Progress of the displayed task ---------- */
+.team-progress {
+    margin-top: 0.6rem;
+}
+
+.team-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.75rem;
+}
+
+.team-progress-label {
+    color: var(--text-secondary);
+}
+
+/* bar color per state; overrides the variable set on .progress in home.css */
+.team-progress.is-progress .progress { --bs-progress-bar-bg: var(--warning); }
+.team-progress.is-done .progress     { --bs-progress-bar-bg: var(--success); }
+
+/* skeleton rows in the head shouldn't keep their bottom margin */
+.team-due.skeleton { margin: 0.5rem 0 0.6rem; }
+.team-meta.skeleton { margin-bottom: 0.6rem; }
+.team-progress-head .skeleton-text { margin-bottom: 0; }

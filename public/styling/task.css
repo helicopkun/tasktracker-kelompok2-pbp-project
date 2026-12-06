@@ -30,6 +30,11 @@
   stroke-width: 2.2;
 }
 
+select.locked {
+  pointer-events: none;
+  background-color: #eee;
+}
+
 #addDetails .detail-row:last-child .btn-remove-detail { visibility: hidden; }
 .detail-list .detail-row:last-child .btn-remove-detail { visibility: hidden; }
    /* set to your navbar height */

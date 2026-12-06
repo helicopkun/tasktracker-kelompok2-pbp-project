@@ -51,11 +51,16 @@
         <div class="app-main">
 
              <header class="topbar">
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 gap-md-3">
                     <button type="button" class="sidebar-toggle d-md-none" data-sidebar-toggle
-                            aria-controls="sidebar" aria-expanded="false"
-                            aria-label="Open sidebar" title="Open sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button>
-                    <h1 class="topbar-title">Task</h1>
+                        aria-controls="sidebar" aria-expanded="false"
+                        aria-label="Open sidebar" title="Open sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button>
+                    <a href="/task" style="text-decoration: none;"><h1 class="topbar-title">Tasks</h1></a>
+                    <div class="topbar-clock d-none d-md-inline-flex" aria-label="Current date and time">
+                        <span id="currentDate"></span>
+                        <span class="topbar-clock-sep" aria-hidden="true">•</span>
+                        <span id="currentTime"></span>
+                    </div>
                 </div>
 
                 <div class="d-flex align-items-center gap-2 gap-md-3">
@@ -88,7 +93,7 @@
                                 <span>Create Task</span>
                             </button>
                             
-                            <button type="button" onclick="history.back()" class="btn btn-outline-light">&larr; Back</button>
+                            <!-- <button type="button" onclick="history.back()" class="btn btn-outline-light">&larr; Back</button> -->
                         </div>
 
                         <div class="section-head">
@@ -166,7 +171,7 @@
                                 <span>Edit Task</span>
                             </button>
                             
-                            <button type="button" onclick="history.back()" class="btn btn-outline-light">&larr; Back</button>
+                            <!-- <button type="button" onclick="history.back()" class="btn btn-outline-light">&larr; Back</button> -->
                         </div>
 
                         <div id="detailContent">
@@ -180,7 +185,7 @@
 
 
                     <section id="addView" class="task-section" hidden>
-                        <a href="/task" class="btn btn-outline-light mb-3">&larr; Back</a>
+                        <!-- <a href="/task" class="btn btn-outline-light mb-3">&larr; Back</a> -->
                         <h1>New task</h1>
 
                         <div id="addWarning" class="alert alert-warning" role="alert" hidden></div>
@@ -199,7 +204,7 @@
                                 <input type="datetime-local" class="form-control" id="addDue" name="due_date">
                             </div>
                             <div class="mb-3">
-                                <label for="addTeam" class="form-label">Owner</label>
+                                <label for="addTeam" class="form-label">Created for</label>
                                 <select class="form-select" id="addTeam" name="team_id">
                                     <option value="">Personal</option>
                                     <!-- teams filled by script -->
@@ -244,6 +249,45 @@
                             <button type="submit" class="btn btn-primary" id="btnEditSubmit">Save changes</button>
                         </form>
                     </section>
+                    <div class="modal fade" id="teamModal" tabindex="-1" aria-labelledby="teamModalTitle" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="teamModalTitle">Add new Team</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                    <div class="team-choice-grid">
+
+                                        <a href="/team?action=join" class="team-choice card-surface is-interactive">
+                                            <span class="stat-icon stat-icon-progress">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                                                <path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>
+                                            </svg>
+                                            </span>
+                                            <span class="team-choice-title">Join Team</span>
+                                            <span class="team-choice-desc">Enter a join code and wait for the leader's approval.</span>
+                                        </a>
+
+                                        <a href="/team?action=new" class="team-choice card-surface is-interactive">
+                                            <span class="stat-icon stat-icon-total">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M12 5v14"/><path d="M5 12h14"/>
+                                            </svg>
+                                            </span>
+                                            <span class="team-choice-title">Create Team</span>
+                                            <span class="team-choice-desc">Start a new team and invite others with a code.</span>
+                                        </a>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                 </div>
             </main>
@@ -260,6 +304,28 @@
 
     <script>
         (function () {
+            const dateEl = document.getElementById('currentDate');
+            const timeEl = document.getElementById('currentTime');
+            function updateClock() {
+                const now = new Date();
+                if (dateEl) {
+                    dateEl.textContent = now.toLocaleDateString('en-US', {
+                        weekday: 'short',
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                }
+                if (timeEl) {
+                    timeEl.textContent = now.toLocaleTimeString('en-GB', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                }
+            }
+            updateClock();
+            setInterval(updateClock, 15000);
+
             const u = localStorage.getItem('username');
             if (u && u !== 'null' && u !== 'undefined') {
             document.getElementById('username').textContent = u;

@@ -22,7 +22,7 @@ app.post(`${API}/login`, async (req, res) => {
       'SELECT username, id FROM users WHERE username = $1 AND password = $2',
       [username, password]
     );
-    if (!rows.length) return res.status(400).json({ pesan: 'Username atau password salah' });
+    if (!rows.length) return res.status(400).json({ pesan: 'Invalid username or password!' });
 
     const token = jwt.sign({ uid: rows[0].id }, process.env.JWT_SECRET, { expiresIn: '1d' });
     res.cookie('token', token, {
@@ -35,7 +35,7 @@ app.post(`${API}/login`, async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan di server' });
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
@@ -58,10 +58,10 @@ app.post(`${API}/register`, async (req, res) => {
     
   } catch (err) {
     if (err.code === '23505') {
-      return res.status(400).json({ pesan: 'Username sudah dipakai' });
+      return res.status(400).json({ pesan: 'Username already taken' });
     }
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan di server' });
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
@@ -78,11 +78,13 @@ function requireLogin(req, res, next) {
     req.userId = payload.uid;
     next();
   } catch {
-    res.status(401).json({ pesan: 'Belum login' });
+    res.status(401).json({ pesan: 'You havent logged in' });
   }
 }
 
 //Require login APIs
+
+// GET APIs
 app.get(`${API}/me`, requireLogin, async (req, res) => {
   try {
     const { rows } = await db.query(
@@ -93,7 +95,7 @@ app.get(`${API}/me`, requireLogin, async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan di server' });
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
@@ -123,13 +125,13 @@ app.get(`${API}/tasks`, requireLogin, async (req, res) => {
     res.json(rows);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan server' });
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
 app.get(`${API}/tasks/:taskId`, requireLogin, async (req, res) => {
   const taskId = Number(req.params.taskId);
-  if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'Task id tidak valid' });
+  if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'This task doesnt exist' });
 
   try {
     const query = `
@@ -149,18 +151,18 @@ app.get(`${API}/tasks/:taskId`, requireLogin, async (req, res) => {
       )
     ) ;`;
     const { rows } = await db.query(query, [taskId,  req.userId]);
-    if (rows.length === 0) return res.status(404).json({ pesan: 'Task tidak ditemukan' });
+    if (rows.length === 0) return res.status(404).json({ pesan: 'This task doesnt exist' });
     res.json(rows[0])
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan server' });
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
 app.get(`${API}/tasks/:taskId/details`, requireLogin, async (req, res) => {
   const taskId = Number(req.params.taskId);
-  if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'Task id tidak valid' });
+  if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'This task doesnt exist' });
   
   try {
     const { rowCount } = await db.query(`
@@ -174,7 +176,7 @@ app.get(`${API}/tasks/:taskId/details`, requireLogin, async (req, res) => {
         )
       )`, [taskId, req.userId]);
 
-    if (!rowCount) return res.status(404).json({ pesan: 'Task tidak ditemukan' });
+    if (!rowCount) return res.status(404).json({ pesan: 'This task doesnt exist' });
 
     const { rows } = await db.query(
       'SELECT * FROM task_details WHERE task_id = $1 ORDER BY done ASC',
@@ -184,7 +186,38 @@ app.get(`${API}/tasks/:taskId/details`, requireLogin, async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan server' });
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.get(`${API}/stats`, requireLogin, async (req, res) => {
+  try {
+    const query = `
+      SELECT
+        COUNT(*)::int AS total,
+        (COUNT(*) FILTER (WHERE NOT t.finished))::int AS in_progress,
+        (COUNT(*) FILTER (WHERE t.finished))::int AS completed
+      FROM tasks t
+      WHERE
+        -- personal tasks
+        (t.team_id IS NULL AND t.owner_id = $1)
+        OR
+        -- team tasks: I'm a member AND (assigned to me OR nobody is assigned)
+        (
+          t.team_id IN (SELECT team_id FROM team_members WHERE member_id = $1)
+          AND (
+            EXISTS (SELECT 1 FROM task_assignees a
+                    WHERE a.task_id = t.id AND a.user_id = $1)
+            OR NOT EXISTS (SELECT 1 FROM task_assignees a
+                           WHERE a.task_id = t.id)
+          )
+        )`;
+    const { rows } = await db.query(query, [req.userId]);
+    res.json(rows[0]);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
@@ -195,21 +228,165 @@ app.get(`${API}/teams`, requireLogin, async (req, res) => {
     FROM teams t
     JOIN team_members tm ON t.id = tm.team_id
     WHERE tm.member_id = $1
-    ORDER BY tm.joined_at DESC`
+    ORDER BY tm.joined_at DESC`;
     const { rows } = await db.query(query, [req.userId]);
     res.json(rows);
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan di server' });
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
-if (!process.env.VERCEL) {
-  app.listen(3000, () => console.log('http://localhost:3000'));
-}
+app.get(`${API}/teams-card`, requireLogin, async (req, res) => {
+  try {
+    const query = `
+      SELECT
+        t.id,
+        t.name,
+        tm.role,
+        nt.id   AS next_task_id,
+        nt.name AS next_task_name,
+        nt.due  AS next_task_due,
+        nt.finished AS next_task_finished,
+        COALESCE(nt.total, 0) AS total,
+        COALESCE(nt.done, 0)  AS done,
+        tc.task_total,
+        tc.task_done
+      FROM team_members tm
+      JOIN teams t ON t.id = tm.team_id
+      LEFT JOIN LATERAL (
+        SELECT
+          tk.id,
+          tk.name,
+          tk.due,
+          tk.finished,
+          COUNT(td.id)::int AS total,
+          (COUNT(td.id) FILTER (WHERE td.done))::int AS done
+        FROM tasks tk
+        LEFT JOIN task_details td ON td.task_id = tk.id
+        WHERE tk.team_id = t.id AND tk.finished = false AND tk.due IS NOT NULL
+        GROUP BY tk.id
+        ORDER BY tk.due, tk.id
+        LIMIT 1
+      ) nt ON true
+      LEFT JOIN LATERAL (
+        SELECT
+          COUNT(*)::int AS task_total,
+          (COUNT(*) FILTER (WHERE finished))::int AS task_done
+        FROM tasks
+        WHERE team_id = t.id
+      ) tc ON true
+      WHERE tm.member_id = $1
+      ORDER BY t.name;`;
+    const { rows } = await db.query(query, [req.userId]);
+    res.json(rows);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.get(`${API}/teams/:id`, requireLogin, async (req, res) => {
+  const teamId = req.params.id;
+  try {
+    const query = `
+      SELECT
+        t.id,
+        t.name,
+        t.created_at,
+        t.join_code,
+        t.owner_id,
+        (SELECT role FROM team_members
+          WHERE team_id = t.id AND member_id = $2) AS my_role,
+        json_agg(
+          json_build_object(
+            'member_id', u.id,
+            'name',      u.username,
+            'role',      tm.role,
+            'joined_at', tm.joined_at
+          )
+          ORDER BY tm.joined_at
+        ) AS members
+      FROM teams t
+      JOIN team_members tm ON tm.team_id = t.id
+      JOIN users u         ON u.id = tm.member_id
+      WHERE t.id = $1
+        AND EXISTS (
+          SELECT 1 FROM team_members
+          WHERE team_id = t.id AND member_id = $2
+        )
+      GROUP BY t.id
+    `;
+    const { rows } = await db.query(query, [teamId, req.userId]);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ pesan: 'This team doesnt exist' });
+    }
+    res.json(rows[0]);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.get(`${API}/teams/:id/tasks`, requireLogin, async (req, res) => {
+  const teamId = req.params.id;
+  try {
+    const member = await db.query(
+      `SELECT 1 FROM team_members WHERE team_id = $1 AND member_id = $2`,
+      [teamId, req.userId]
+    );
+    if (member.rowCount === 0) {
+      return res.status(403).json({ pesan: 'You arent a member of this team' });
+    }
+
+    const query = `
+      SELECT
+        t.id,
+        t.name,
+        t.description,
+        t.due,
+        t.finished,
+        t.owner_id,
+        u.username AS owner_username,
+        COALESCE(
+          (
+            SELECT json_agg(
+              json_build_object(
+                'id',                   td.id,
+                'name',                 td.name,
+                'description',          td.description,
+                'done',                 td.done,
+                'completed_by_user_id', td.completed_by_user_id,
+                'completed_at',         td.completed_at
+              )
+              ORDER BY td.id
+            )
+            FROM task_details td
+            WHERE td.task_id = t.id
+          ),
+          '[]'::json
+        ) AS details
+      FROM tasks t
+      LEFT JOIN users u ON u.id = t.owner_id
+      WHERE t.team_id = $1
+      ORDER BY t.finished, t.due NULLS LAST, t.id
+    `;
+    const { rows } = await db.query(query, [teamId]);
+    res.json(rows);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
 
 
+
+// POST APIs
 app.post(`${API}/tasks`, requireLogin, async (req, res) => {
   const { name, due_date, description, team_id } = req.body;
   const owner_id = req.userId;
@@ -228,7 +405,7 @@ app.post(`${API}/tasks`, requireLogin, async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan di server'})
+    res.status(500).json({ pesan: 'Something went wrong in the server'})
   }
 });
 
@@ -260,11 +437,13 @@ app.post(`${API}/tasks/details`, requireLogin, async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan di server'})
+    res.status(500).json({ pesan: 'Something went wrong in the server'})
   }
 });
 
 
+
+// PUT APIs
 app.put(`${API}/tasks/:id`, requireLogin, async (req, res) => {
   const taskId = Number(req.params.id);
   const { name, description, due_date, details } = req.body;
@@ -326,11 +505,15 @@ app.put(`${API}/tasks/:id`, requireLogin, async (req, res) => {
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     console.error(err);
-    res.status(500).json({ pesan: 'Terjadi kesalahan di server' });
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   } finally {
     client.release();
   }
 });
 
 
+
+if (!process.env.VERCEL) {
+  app.listen(3000, () => console.log('http://localhost:3000'));
+}
 module.exports = app;

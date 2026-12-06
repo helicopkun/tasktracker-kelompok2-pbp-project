@@ -6,22 +6,30 @@ let modeIndex = 0;
 
 const filterBtn = $('filterBtn');
 
-filterBtn.addEventListener('click', () => {
-  modeIndex = (modeIndex + 1) % modes.length;   // 0 -> 1 -> 2 -> 0
-  filterBtn.textContent = labels[modes[modeIndex]];
-  filterBtn.dataset.mode = modes[modeIndex];
-  loadTasksCard(modes[modeIndex]);
-});
+// only wire up the filter if the page has the button
+if (filterBtn) {
+  filterBtn.addEventListener('click', () => {
+    modeIndex = (modeIndex + 1) % modes.length;
+    filterBtn.textContent = labels[modes[modeIndex]];
+    filterBtn.dataset.mode = modes[modeIndex];
+    loadTasksCard(modes[modeIndex]);
+  });
+}
 
 let requestId = 0;
-export async function loadTasksCard(mode = 'all') {
+export async function loadTasksCard(
+  mode = 'all',
+  { url = `${API}/tasks?scope=${mode}`, normalize = (x) => x, displayOwner = true } = {}
+) {
   try {
     const myId = ++requestId;
-    const res = await fetch(`${API}/tasks?scope=${mode}`);
-    const data = await res.json();
+    const res = await fetch(url);
+    const body = await res.json();
     if (myId !== requestId) return;
     if (res.status === 401) return (location.href = '/index');
-    if (!res.ok) throw new Error(data.pesan || 'Gagal mengambil data');
+    if (!res.ok) throw new Error(body.pesan || 'Gagal mengambil data');
+
+    const data = normalize(body);
 
     if (data.length === 0) {
       $('pesanTask').hidden = false;
@@ -30,7 +38,7 @@ export async function loadTasksCard(mode = 'all') {
       return;
     }
 
-    displayTasksCard(data);
+    displayTasksCard(data, displayOwner);
     $('pesanTask').hidden = true;
 
   } catch (error) {

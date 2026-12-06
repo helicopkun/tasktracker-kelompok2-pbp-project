@@ -381,8 +381,12 @@ body.no-scroll {
     border-radius: var(--radius-lg);
     padding: 0.5rem;
 }
-.card-surface.is-interactive { transition: background-color 0.15s ease; }
-.card-surface.is-interactive:hover { background-color: var(--bg-card-hover); }
+.card-surface.is-interactive { transition: border-color 0.15s ease, transform 0.15s ease; }
+.card-surface.is-interactive:hover { 
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+    color: var(--text-primary);
+ }
 
 
 /* ---------- Badge status ---------- */
@@ -567,7 +571,7 @@ th, td {
 .skeleton {
     position: relative;
     overflow: hidden;
-    background-color: #e1e4e8;
+    background-color: #2d333b;
     border-radius: 4px;
     color: transparent;          /* hides any text if you reuse real elements */
     pointer-events: none;
@@ -606,7 +610,7 @@ th, td {
 
 /* Don't let the progress bar's own fill color override the skeleton */
 .progress-bar.skeleton {
-    background-color: #e1e4e8;
+    background-color: #2d333b;
 }
 
 /* Respect users who prefer less motion */
@@ -615,9 +619,13 @@ th, td {
 }
 
 /* Dark mode (optional) */
-@media (prefers-color-scheme: dark) {
-    .skeleton { background-color: #2d333b; }
-    .skeleton::after {
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-    }
+[data-bs-theme="dark"] .skeleton { background-color: #2d333b; }
+[data-bs-theme="dark"] .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+}
+
+[data-bs-theme="light"] body { background-color: #F5F6F8; }
+[data-bs-theme="light"] .skeleton { background-color: #e1e4e8; }
+[data-bs-theme="light"] .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.80), transparent);
 }
