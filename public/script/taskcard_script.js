@@ -1,4 +1,5 @@
 import { $, API, makeEl, makeProgress, dueText, pisahWaktu, tampilPesan } from "./utils_script.js";
+import { apiGet } from "./api_script.js";
 
 const modes = ['all', 'personal', 'team'];
 const labels = { all: 'All', personal: 'Personal', team: 'Teams' };
@@ -56,7 +57,6 @@ function displayTasksCard(data, displayOwner = true) {
     card.dataset.bsToggle = 'modal';
     card.dataset.bsTarget = '#taskModal';
     card.dataset.taskId = d.id;
-    // card.dataset.taskName = d.name;
 
     const dueCard = makeEl('p', 'task-due', dueText(d.due));
     
@@ -92,28 +92,25 @@ const owner = modal.querySelector('#taskOwner');
 const due = modal.querySelector('#taskDue');
 
 const dataCache = new Map();
-const detailCache = new Map();
 let reqId = 0;
 
-function renderTaskData(data) {
+function renderTaskCard(data) {
   name.textContent = data.name;
-  owner.textContent = data.owner;
+  owner.textContent = data.team_name ? data.team_name : 'Personal';
   const dueDate = pisahWaktu(data.due);
   due.textContent = `${dueText(data.due)} | ${dueDate.tanggal} ${dueDate.jam}`;
   due.className = 'task-due modal-ver';
   if (data.finished) { due.classList.add('done'); due.textContent = `\u2714`}
   else if (Math.ceil((new Date(data.due) - Date.now()) / 86400000) < 0) { due.classList.add('overdue'); }
   else { due.classList.add('due'); }
-}
 
-function renderTaskDetails(dataDetail) {
   const body = modal.querySelector('#taskDetails');
 
-  if (dataDetail.length === 0) {
+  if (data.details.length === 0) {
     body.textContent = 'Belum ada detail';
     return;
   }
-  const items = dataDetail.map(d => {
+  const items = data.details.map(d => {
     const p = document.createElement('p');
     p.style.color = d.done ? 'var(--success)' : 'var(--warning)';
     p.textContent = d.done ? `${d.name} \u2714` : d.name;
@@ -135,42 +132,26 @@ modal.addEventListener('show.bs.modal', async (e) => {
   btnTaskDetail.dataset.taskId = taskId;
 
   // show cached data instantly, otherwise a loading message
-  if (dataCache.has(taskId) && detailCache.has(taskId)) {
-    renderTaskData(dataCache.get(taskId));
-    renderTaskDetails(detailCache.get(taskId));
+  const cached = dataCache.get(taskId);
+  if (cached && Array.isArray(cached.details)) {
+    renderTaskCard(cached);
   } else {
-    [name,owner,due,body].forEach(e => {e.textContent = 'Loading..';});
+    [name, owner, due, body].forEach(el => { el.textContent = 'Loading..'; });
   }
 
   try {
-    const data = await loadTaskId(taskId)
-    const dataDetail = await loadTaskDetail(taskId);
+    const data = await apiGet(`${API}/tasks/${encodeURIComponent(taskId)}`);  // <- await
     if (myId !== reqId) return;
-    
+
     dataCache.set(taskId, data);
-    detailCache.set(taskId, dataDetail);
-    renderTaskData(data);
-    renderTaskDetails(dataDetail);
+    renderTaskCard(data);
   } catch (err) {
+    console.error(err);                       // no reference to `data` here
     if (myId !== reqId) return;
-    [name,owner,due,body].forEach(e => {e.textContent = 'Gagal memuat data';});
+    [name, owner, due, body].forEach(el => { el.textContent = 'Gagal memuat data'; });
   }
 });
 
-
-async function loadTaskId(taskId) {
-  const res = await fetch(`${API}/tasks/${taskId}`)
-  if (res.status === 401) { location.href = '/index'; throw new Error('Belum login'); }
-  if (!res.ok) throw new Error('Gagal memuat detail');
-  return res.json();
-}
-
-async function loadTaskDetail(taskId) {
-  const res = await fetch(`${API}/tasks/${taskId}/details`)
-  if (res.status === 401) { location.href = '/index'; throw new Error('Belum login'); }
-  if (!res.ok) throw new Error('Gagal memuat detail');
-  return res.json();
-}
 
 export function btnCreateTask() {
   $('btnCreateTask').addEventListener('click', () => {

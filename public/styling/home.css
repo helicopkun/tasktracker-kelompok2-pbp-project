@@ -1,18 +1,17 @@
 /* =====================================================================
-   Home - tata letak khusus halaman Home.
-   Warna, tombol, kartu, sidebar, dan topbar ada di style.css.
+   Home - Tata letak khusus halaman Home (ClickUp-inspired Dashboard)
    ===================================================================== */
 
 /* ---------- Sidebar: logo dan daftar tim ---------- */
 .sidebar-brand img {
-    width: 28px;
-    height: 28px;
-    border-radius: var(--radius);
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
     object-fit: cover;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-/* home_script.js mengisi <tbody id="dataTeam"> dengan <tr><td>.
-   Tabelnya ditampilkan seperti daftar tautan sidebar. */
+/* home_script.js mengisi <tbody id="dataTeam"> dengan <tr><td> */
 .sidebar-teams,
 .sidebar-teams tbody,
 .sidebar-teams tr {
@@ -22,13 +21,20 @@
     border: 0;
 }
 
+.sidebar-teams tr {
+    margin-bottom: 2px;
+}
+
 .sidebar-teams td {
     display: block;
-    padding: 0.5rem 0.75rem;
+    padding: 0;
     border: 0;
     border-radius: var(--radius);
     color: var(--text-secondary);
+    font-size: 0.875rem;
     font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
     background: transparent;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -38,35 +44,55 @@
     color: var(--text-primary);
 }
 
-/* Jika isi sel berupa tautan, tautan memenuhi seluruh sel */
 .sidebar-teams td a {
-    display: block;
-    margin: -0.5rem -0.75rem;
-    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.48rem 0.75rem;
     color: inherit;
     text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
+
+/* Titik warna ala ClickUp Space di sebelah nama tim */
+.sidebar-teams td a::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    background-color: var(--accent-primary);
+    flex-shrink: 0;
+}
+
+.sidebar-teams tr:nth-child(2n) td a::before { background-color: var(--success); }
+.sidebar-teams tr:nth-child(3n) td a::before { background-color: var(--warning); }
+.sidebar-teams tr:nth-child(4n) td a::before { background-color: #A78BFA; }
 
 .sidebar-note {
     margin: 0;
     padding: 0.5rem 0.75rem;
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
 }
 
-/* ---------- Topbar dan judul bagian ---------- */
+/* ---------- Topbar ---------- */
 .topbar-title {
     margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
 .topbar-clock {
     align-items: center;
     gap: 0.45rem;
-    padding-left: 0.85rem;
-    border-left: 1px solid var(--border);
-    font-size: 0.85rem;
+    padding: 0.32rem 0.75rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.8rem;
     color: var(--text-secondary);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -76,54 +102,207 @@
     color: var(--text-muted);
 }
 
-.section-head {
+/* Container #inbox agar tampil rapi sebagai pill/chip */
+#inbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-transform: capitalize;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+#inbox:hover {
+    background-color: var(--bg-card-hover);
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.nav-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.38rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    max-width: 13rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-user #username {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* ---------- Workspace Hero + Quick Action ---------- */
+.home-hero {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1rem;
+    gap: 1.5rem;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.35rem;
+    background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--accent-primary) 16%, transparent), transparent 55%),
+        var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
 }
 
-.section-title {
+.home-hero-copy {
+    min-width: 0;
+}
+
+.home-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.65rem;
+    margin-bottom: 0.6rem;
+    border-radius: 999px;
+    background-color: var(--accent-tint);
+    color: var(--accent-soft);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+:root[data-bs-theme="light"] .home-hero-badge {
+    color: var(--accent-primary);
+}
+
+.home-hero-badge svg {
+    width: 13px;
+    height: 13px;
+}
+
+.create-task-title {
+    margin: 0 0 0.3rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.create-task-desc {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 54ch;
 }
 
-/* ---------- Ringkasan statistik ---------- */
+.btn-create-task {
+    padding: 0.68rem 1.3rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.btn-create-task svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.3;
+}
+
+@media (max-width: 767.98px) {
+    .home-hero {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.25rem;
+    }
+
+    .create-task-title {
+        font-size: 1.15rem;
+    }
+
+    .btn-create-task {
+        width: 100%;
+    }
+}
+
+/* ---------- Ringkasan Statistik ---------- */
 .stats-strip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 2rem;
 }
 
 .stat-card {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
-    gap: 0.9rem;
-    padding: 0.95rem 1.15rem;
+    gap: 1rem;
+    padding: 1.15rem 1.3rem;
+    transition: transform 0.18s ease, border-color 0.18s ease;
 }
+
+/* .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border));
+} */
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background-color: var(--accent-primary);
+}
+
+.stat-card--progress::before { background-color: var(--warning); }
+.stat-card--done::before { background-color: var(--success); }
 
 .stat-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border-radius: var(--radius);
     flex-shrink: 0;
-    background-color: var(--bg-main);
-    border: 1px solid var(--border);
 }
 
 .stat-icon svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
 }
 
-.stat-icon-total { color: var(--accent-primary); }
-.stat-icon-progress { color: var(--warning); }
-.stat-icon-done { color: var(--success); }
+.stat-icon-total {
+    color: var(--accent-primary);
+    background-color: var(--accent-tint);
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, transparent);
+}
+
+.stat-icon-progress {
+    color: var(--warning);
+    background-color: var(--warning-tint);
+    border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
+}
+
+.stat-icon-done {
+    color: var(--success);
+    background-color: var(--success-tint);
+    border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
+}
 
 .stat-info {
     display: flex;
@@ -132,112 +311,190 @@
 }
 
 .stat-label {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--text-secondary);
     line-height: 1.2;
 }
 
 .stat-value {
-    font-size: 1.3rem;
+    font-size: 1.65rem;
     font-weight: 700;
     color: var(--text-primary);
-    line-height: 1.3;
+    line-height: 1.25;
+    margin-top: 0.15rem;
     font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 575.98px) {
+.stat-sub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+}
+
+@media (max-width: 767.98px) {
     .stats-strip {
         grid-template-columns: 1fr;
         gap: 0.75rem;
     }
 }
 
-/* ---------- Section Create Task ---------- */
-.create-task-section {
+/* ---------- Bagian Daftar Tugas ---------- */
+.section-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.15rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-subtle);
 }
 
-.create-task-copy {
-    min-width: 0;
-}
-
-.create-task-title {
-    margin: 0 0 0.25rem;
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.create-task-desc {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-}
-
-.btn-create-task {
-    display: inline-flex;
+.section-title-group {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    padding: 0.6rem 1.15rem;
-    white-space: nowrap;
-    flex-shrink: 0;
+    gap: 0.6rem;
 }
 
-.btn-create-task svg {
-    width: 18px;
-    height: 18px;
-    stroke-width: 2.2;
+.section-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
 }
 
-@media (max-width: 575.98px) {
-    .create-task-section {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 1rem 1.15rem;
-    }
-
-    .btn-create-task {
-        width: 100%;
-    }
+.section-subtitle {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
 }
 
-/* ---------- Kartu tugas ---------- */
+#filterBtn {
+    min-width: 96px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.42rem 1rem;
+}
+
+/* ---------- Kartu Tugas ---------- */
 .task-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.1rem;
 }
 
 .task-card {
-  aspect-ratio: 2 / 1;
-  color: var(--text-primary);   /* buttons don't inherit color */
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+    min-height: 158px;
+    padding: 1.15rem 1.25rem;
+    color: var(--text-primary);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.55rem;
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.task-card p { margin: 0; }
-.task-owner { font-size: 0.75rem; color: var(--text-secondary); }
-.task-name  { font-weight: 600; }
-.task-percentage { font-size: 0.75rem; align-self: flex-end;}
+.task-card:hover:not(.skeleton-card) {
+    background-color: var(--bg-card-hover);
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
 
-.task-due { margin: 0; }
-.task-due.done { color: var(--success); }
-.task-due.due { color: var(--warning); }
-.task-due.overdue { color: var(--danger); }
-.task-due.modal-ver { margin-inline-end: auto; }
+.task-card p {
+    margin: 0;
+}
 
-/* Progress bar ikut warna tema, bukan biru Bootstrap */
+.task-name {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.task-owner {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.task-due {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    margin: 0.15rem 0 0;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background-color: var(--bg-main);
+    color: var(--text-secondary);
+}
+
+.task-due.done {
+    color: var(--success);
+    background-color: var(--success-tint);
+}
+
+.task-due.due {
+    color: var(--warning);
+    background-color: var(--warning-tint);
+}
+
+.task-due.overdue {
+    color: var(--danger);
+    background-color: var(--danger-tint);
+}
+
+.task-due.modal-ver {
+    margin-inline-end: auto;
+}
+
+.task-percentage {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    align-self: flex-end;
+    font-variant-numeric: tabular-nums;
+}
+
 .progress {
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
     --bs-progress-bg: var(--border);
     --bs-progress-bar-bg: var(--accent-primary);
+}
+
+.progress-bar {
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+#pesanTask {
+    margin-top: 1rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* ---------- Modal Task Detail ---------- */
+#taskModal .modal-header {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+}
+
+#taskModal .modal-sm {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    width: 100%;
+    order: 3;
 }
 
 /* ---------- Tombol "+" di sebelah label YOUR TEAM ---------- */
@@ -245,7 +502,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.9rem 0.5rem 0.25rem 0;
+    padding: 0.9rem 0.35rem 0.25rem 0;
 }
 
 .sidebar-section-row .sidebar-section {
@@ -256,73 +513,62 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     padding: 0;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
-    font-size: 1.15rem;
+    font-size: 1.1rem;
+    font-weight: 600;
     line-height: 1;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .sidebar-add:hover,
 .sidebar-add:focus-visible {
     background-color: var(--bg-card);
+    border-color: var(--border);
     color: var(--text-primary);
 }
 
-/* ---------- Modal Manage Team: pilihan (tab) ikut warna tema ---------- */
-.team-options {
-    --bs-nav-pills-border-radius: var(--radius);
-    --bs-nav-link-color: var(--text-secondary);
-    --bs-nav-link-hover-color: var(--text-primary);
-    --bs-nav-pills-link-active-bg: var(--accent-primary);
-    --bs-nav-pills-link-active-color: var(--bg-main);
-    gap: 0.25rem;
-}
-
-.team-options .nav-link {
-    font-weight: 500;
-}
-
 /* =====================================================================
-   Sidebar bisa dibuka/tutup (pola Gemini / Claude)
-   - Desktop (>= 768px): menciut menjadi rail ikon 64px, menekan tombol lagi melebarkan
-   - Layar kecil (< 768px): jadi drawer yang meluncur dari kiri + latar gelap
-   Status diatur oleh sidebar_script.js lewat kelas .is-collapsed / .is-open
+   Sidebar Collapsible (Desktop Rail & Mobile Drawer)
    ===================================================================== */
-
 .sidebar-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .sidebar-head .sidebar-brand {
     min-width: 0;
-    padding: 0.25rem 0.5rem;
+    padding: 0.25rem 0.45rem;
 }
 
-.sidebar-label { white-space: nowrap; }
-.sidebar-link svg { flex-shrink: 0; }
+.sidebar-label {
+    white-space: nowrap;
+}
 
 .sidebar-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     border: 0;
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
+    cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -338,7 +584,7 @@
 
 /* ---------- Desktop: rail ikon ---------- */
 @media (min-width: 768px) {
-    .app-shell.is-collapsed { --sidebar-w: 64px; }
+    .app-shell.is-collapsed { --sidebar-w: 68px; }
 
     .is-collapsed .sidebar {
         align-items: center;
@@ -347,21 +593,24 @@
 
     .is-collapsed .sidebar-head {
         flex-direction: column;
-        padding-bottom: 0.5rem;
+        padding-bottom: 0.65rem;
     }
 
-    .is-collapsed .sidebar-head .sidebar-brand { padding: 0.25rem; }
+    .is-collapsed .sidebar-head .sidebar-brand {
+        padding: 0.25rem;
+    }
 
-    /* Teks, label bagian, dan daftar tim disembunyikan; ikon tetap */
     .is-collapsed .sidebar-label,
     .is-collapsed .sidebar-section,
     .is-collapsed .sidebar-teams,
-    .is-collapsed .sidebar-note { display: none; }
+    .is-collapsed .sidebar-note {
+        display: none;
+    }
 
     .is-collapsed .sidebar-link {
         width: 100%;
         justify-content: center;
-        padding: 0.6rem;
+        padding: 0.65rem;
     }
 
     .is-collapsed .sidebar-section-row {
@@ -390,11 +639,11 @@
         align-items: stretch;
         overflow-x: hidden;
         overflow-y: auto;
-        padding: 1rem 0.75rem;
+        padding: 1rem 0.8rem;
         border-right: 1px solid var(--border);
         border-bottom: 0;
         transform: translateX(-100%);
-        visibility: hidden;                         /* tertutup = tidak bisa difokus lewat Tab */
+        visibility: hidden;
         transition: transform 0.2s ease, visibility 0s linear 0.2s;
     }
 
@@ -412,6 +661,7 @@
         inset: 0;
         z-index: 1030;
         background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(2px);
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.2s ease;
@@ -432,43 +682,34 @@
 }
 
 /* ---------- Modal Manage Team: Join / Create choices ---------- */
-#teamModal .modal-content {
-    --bs-modal-bg: var(--bg-card);
-    --bs-modal-color: var(--text-primary);
-    --bs-modal-border-color: var(--border);
-    --bs-modal-border-radius: var(--radius-lg);
-    --bs-modal-header-border-color: var(--border);
-}
-
 .team-choice-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
+    gap: 0.9rem;
 }
 
 .team-choice {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.4rem;
-    padding: 1.1rem;
-    background-color: var(--bg-main);   /* contrast against the modal's card background */
+    gap: 0.45rem;
+    padding: 1.2rem;
+    background-color: var(--bg-main);
     color: var(--text-primary);
     text-decoration: none;
 }
 
 .team-choice:hover { color: var(--text-primary); }
-
-.team-choice .stat-icon { margin-bottom: 0.25rem; }
+.team-choice .stat-icon { margin-bottom: 0.2rem; }
 
 .team-choice-title {
-    font-weight: 600;
-    font-size: 1rem;
+    font-weight: 700;
+    font-size: 0.98rem;
 }
 
 .team-choice-desc {
     font-size: 0.8rem;
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--text-secondary);
 }
 

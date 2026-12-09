@@ -60,6 +60,7 @@ async function showListView() {
 
 async function showDetailView(id) {
   showOnly(detailView);
+  $('btnNewTask').onclick = () => location.replace(`/task?team=${encodeURIComponent(id)}&action=new`);
   showLoading();
   try {
     const data = await apiGet(`${API}/teams/${encodeURIComponent(id)}`);

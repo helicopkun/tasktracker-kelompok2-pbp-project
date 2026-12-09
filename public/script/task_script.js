@@ -45,42 +45,124 @@ const detailView = $('detailView');
 const addView = $('addView');
 const editView = $('editView');
 
-const loadTaskId = (id) => apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
-const loadTaskDetail = (id) => apiGet(`${API}/tasks/${encodeURIComponent(id)}/details`);
 
 
 // ---------- detail view ----------
-function renderDetail(data, details) {
-  // adjust the field names to your actual columns
-  $('detailName').textContent = data.name ?? '';
-  $('detailOwner').textContent = data.owner ?? '';
-  $('detailDue').textContent = data.due
-  ? 'Due: ' + new Date(data.due).toLocaleString()
-  : '';
+function formatAssignee(raw) {
+  if (!raw) return 'Unassigned';
+  if (Array.isArray(raw)) {
+    const names = raw.map(u => (typeof u === 'object' ? u.username ?? u.name : u)).filter(Boolean);
+    return names.length ? names.join(', ') : 'Unassigned';
+  }
+  return typeof raw === 'object' ? (raw.username ?? raw.name ?? 'Unassigned') : String(raw);
+}
 
+function renderDetail(data, details) {
+  const total = Number(data.total ?? details.length);
+  const done = Number(data.done ?? details.filter(d => d.done).length);
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const isFinished = Boolean(data.finished) || (total > 0 && done >= total);
+
+  // Name & Finished indicator
+  const nameEl = $('detailName');
+  nameEl.textContent = data.name ?? '';
+  nameEl.classList.toggle('is-finished', isFinished);
+
+  const statusEl = $('detailStatus');
+  statusEl.className = 'badge-status';
+  if (isFinished) {
+    statusEl.classList.add('is-success');
+    statusEl.textContent = '✓ Completed';
+  } else if (data.due && new Date(data.due) < Date.now()) {
+    statusEl.classList.add('is-danger');
+    statusEl.textContent = 'Overdue';
+  } else {
+    statusEl.classList.add('is-warning');
+    statusEl.textContent = 'In Progress';
+  }
+
+  // Task Description
+  const descEl = $('detailDescription');
+  const descText = (data.description ?? '').trim();
+  descEl.textContent = descText;
+  descEl.hidden = !descText;
+
+  // Owner, Assignee & Due Date
+  $('detailOwner').textContent = data.owner ?? '—';
+  $('detailAssignee').textContent = formatAssignee(data.assignee ?? data.assigned_to ?? data.assignees);
+  $('detailDue').textContent = data.due
+    ? new Date(data.due).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+    : 'No due date';
+
+  // Done & Total Progress
+  $('detailProgressText').textContent = `${done} / ${total} completed (${pct}%)`;
+  const bar = $('detailProgressBar');
+  bar.style.width = `${pct}%`;
+  bar.classList.toggle('bg-success', isFinished);
+
+  // Separated Todo Checklist Items
   const body = $('detailBody');
   body.replaceChildren();
+
+  if (details.length === 0) {
+    const empty = makeEl('li', 'detail-todo-empty', 'Belum ada item checklist pada task ini.');
+    body.append(empty);
+    return;
+  }
+
   for (const item of details) {
-    const li = document.createElement('li');
-    li.textContent = (item.done ? '✓ ' : '• ') + (item.name ?? item.title ?? '') + (': ' + item.description);
+    const isDone = Boolean(item.done);
+    const li = makeEl('li', `detail-todo-item${isDone ? ' is-done' : ''}`);
+    if (item.id) li.dataset.detailId = item.id;
+
+    // Baris utama checklist (Checkbox + Judul Todo)
+    const head = makeEl('div', 'detail-todo-head');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'form-check-input detail-todo-check';
+    checkbox.checked = isDone;
+    checkbox.setAttribute('aria-label', item.name ?? item.title ?? 'Todo item');
+
+    const title = makeEl('span', 'detail-todo-title', item.name ?? item.title ?? '');
+    head.append(checkbox, title);
+    li.append(head);
+
+    // Deskripsi / instruksi terpisah (hanya tampil jika tidak null/kosong)
+    const itemDesc = (item.description ?? '').trim();
+    if (itemDesc) {
+      li.append(makeEl('p', 'detail-todo-desc', itemDesc));
+    }
+
+    // Keterangan selesai oleh X / assignee item
+    const completedBy = item.completed_by ?? item.done_by ?? item.finished_by ?? null;
+    if ((isDone && completedBy) || item.assignee) {
+      const meta = makeEl('div', 'detail-todo-meta');
+      if (isDone && completedBy) {
+        meta.append(makeEl('span', 'badge-status is-success', `✓ Completed by ${completedBy}`));
+      }
+      if (item.assignee) {
+        meta.append(makeEl('span', 'badge-status', `Assignee: ${formatAssignee(item.assignee)}`));
+      }
+      li.append(meta);
+    }
+
     body.append(li);
   }
 }
 
-
-
 function showOnly(view) {
   for (const v of [listView, detailView, addView, editView]) v.hidden = (v !== view);
 }
-
 
 async function showDetailView(id) {
   showOnly(detailView);
   showLoading();
   try {
     $('btnEditDetail').onclick = () => location.replace(`/task?id=${encodeURIComponent(id)}&action=edit`);
-    const [data, details] = await Promise.all([loadTaskId(id), loadTaskDetail(id)]);
+    const data = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
+    const details = data.details;
     renderDetail(data, details);
+    if (window.lucide) lucide.createIcons();
   } catch (err) {
     handleError(err);
   } finally {
@@ -90,6 +172,11 @@ async function showDetailView(id) {
 
 $('btnCopyLink').addEventListener('click', async () => {
   await navigator.clipboard.writeText(location.href);
+  const label = $('btnCopyLink').querySelector('span');
+  if (label) {
+    label.textContent = 'Copied!';
+    setTimeout(() => { label.textContent = 'Copy link'; }, 1500);
+  }
 });
 
 // ---------- list view ----------
@@ -289,7 +376,7 @@ async function showEditView(id) {
   $('btnEditSubmit').disabled = false;
   showLoading();
   try {
-    const [task, details] = await Promise.all([loadTaskId(id), loadTaskDetail(id)]);
+    const [task, details] = apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
 
     $('editName').value = task.name || '';
     $('editDescription').value = task.description || '';

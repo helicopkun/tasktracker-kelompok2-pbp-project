@@ -1,74 +1,83 @@
 /* =====================================================================
    TaskTracker - Global styling (design system)
-   Urutan muat:  Bootstrap  ->  style.css  ->  <halaman>.css
-   Aturan: warna, tombol, input, kartu, header, sidebar ditulis DI SINI.
-   File <halaman>.css hanya untuk tata letak khusus halaman itu.
+   Urutan muat:  Bootstrap  ->  style.css  ->  task.css  ->  home.css
    ===================================================================== */
 
 :root {
     /* BACKGROUND */
-    --bg-main: #111318;
-    --bg-sidebar: #171B22;
-    --bg-card: #191D25;
-    --bg-card-hover: #222936;
+    --bg-main: #0E1015;
+    --bg-sidebar: #141820;
+    --bg-card: #181D27;
+    --bg-card-hover: #202634;
+    --bg-elevated: #1E2430;
 
     /* TEXT */
-    --text-primary: #F0F2F6;
-    --text-secondary: #929CAB;
-    --text-muted: #687386;
+    --text-primary: #F2F4F8;
+    --text-secondary: #98A2B3;
+    --text-muted: #667085;
 
-    /* ACCENT */
-    --accent-primary: #5685FF;
-    --accent-secondary: #789BFF;
-    --accent-soft: #8EACFF;
+    /* ACCENT (ClickUp-inspired Indigo / Periwinkle) */
+    --accent-primary: #5B8DEF;
+    --accent-secondary: #759FF5;
+    --accent-soft: #96B7FA;
+    --accent-tint: rgba(91, 141, 239, 0.14);
 
     /* BORDER */
-    --border: #2A303B;
-    --border-subtle: #222833;
+    --border: #262D3B;
+    --border-subtle: #1E2430;
 
     /* STATUS */
-    --success: #72B995;
-    --warning: #D5A85F;
-    --danger: #D47777;
+    --success: #4CC38A;
+    --success-tint: rgba(76, 195, 138, 0.14);
+    --warning: #E5A93C;
+    --warning-tint: rgba(229, 169, 60, 0.14);
+    --danger: #E5646A;
+    --danger-tint: rgba(229, 100, 106, 0.14);
 
     /* TOKEN TAMBAHAN */
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --radius-sm: 6px;
-    --radius: 8px;
-    --radius-lg: 12px;
-    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    --ring: 0 0 0 3px rgba(86, 133, 255, 0.22);
-    --sidebar-w: 240px;
-    --topbar-h: 56px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    --ring: 0 0 0 3px rgba(91, 141, 239, 0.25);
+    --sidebar-w: 248px;
+    --topbar-h: 62px;
 }
 
 :root[data-bs-theme="light"] {
-    --bg-main: #F5F6F8;
-    --bg-sidebar: #ECEFF4;
+    --bg-main: #F4F6FA;
+    --bg-sidebar: #ECEFF5;
     --bg-card: #FFFFFF;
-    --bg-card-hover: #F0F3F8;
+    --bg-card-hover: #F7F9FC;
+    --bg-elevated: #FFFFFF;
 
-    --text-primary: #202633;
-    --text-secondary: #687386;
-    --text-muted: #929CAB;
+    --text-primary: #18202F;
+    --text-secondary: #5A6578;
+    --text-muted: #8A94A6;
 
-    --accent-primary: #4675ED;
-    --accent-secondary: #6289F0;
-    --accent-soft: #789BFF;
+    --accent-primary: #4573E8;
+    --accent-secondary: #3662D4;
+    --accent-soft: #688FF2;
+    --accent-tint: rgba(69, 115, 232, 0.10);
 
-    --border: #DCE1E9;
-    --border-subtle: #E8EBF0;
+    --border: #DFE4EE;
+    --border-subtle: #EAEFF6;
 
-    --success: #39865F;
-    --warning: #A97830;
-    --danger: #BD5656;
+    --success: #2E9E6B;
+    --success-tint: rgba(46, 158, 107, 0.12);
+    --warning: #C9861C;
+    --warning-tint: rgba(201, 134, 28, 0.12);
+    --danger: #D14950;
+    --danger-tint: rgba(209, 73, 80, 0.12);
 
-    --shadow: 0 8px 24px rgba(30, 40, 60, 0.10);
-    --ring: 0 0 0 3px rgba(70, 117, 237, 0.18);
+    --shadow-sm: 0 2px 8px rgba(20, 30, 50, 0.05);
+    --shadow: 0 12px 28px rgba(20, 30, 50, 0.09);
+    --ring: 0 0 0 3px rgba(69, 115, 232, 0.20);
 }
 
-
-/* ---------- Jembatan ke Bootstrap (komponen Bootstrap ikut tema) ---------- */
+/* ---------- Jembatan ke Bootstrap ---------- */
 [data-bs-theme="dark"] {
     --bs-body-bg: var(--bg-main);
     --bs-body-color: var(--text-primary);
@@ -77,26 +86,32 @@
     --bs-border-color: var(--border);
 }
 
-/* ---------- Dasar ---------- */
+/* ---------- Dasar & Scrollbar ---------- */
 body {
     font-family: var(--font-sans);
     background-color: var(--bg-main);
     color: var(--text-primary);
     min-height: 100vh;
-    transition: background 0.25s ease, color 0.25s ease;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 h1, h2, h3, h4, h5, h6 {
     color: var(--text-primary);
     font-weight: 600;
+    letter-spacing: -0.02em;
 }
 
-a { color: var(--accent-soft); }
+a {
+    color: var(--accent-soft);
+    transition: color 0.15s ease;
+}
 a:hover { color: var(--text-primary); }
 
 ::selection {
     background: var(--accent-primary);
-    color: var(--bg-main);
+    color: #FFFFFF;
 }
 
 :focus-visible {
@@ -104,25 +119,37 @@ a:hover { color: var(--text-primary); }
     outline-offset: 2px;
 }
 
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
 /* ---------- LOADING LIGHTBOX ---------- */
 .loading-overlay {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    z-index: 1060;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(10, 12, 13, 0.6);
-    backdrop-filter: blur(3px);
-
-    /* hidden by default: invisible AND not clickable */
+    background: rgba(10, 12, 16, 0.65);
+    backdrop-filter: blur(4px);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-/* only enabled once JS adds this class */
 .loading-overlay.is-active {
     opacity: 1;
     visibility: visible;
@@ -134,7 +161,7 @@ a:hover { color: var(--text-primary); }
     flex-direction: column;
     align-items: center;
     gap: 14px;
-    min-width: 200px;
+    min-width: 210px;
     padding: 28px 36px;
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -154,12 +181,13 @@ a:hover { color: var(--text-primary); }
     border: 3px solid var(--border);
     border-top-color: var(--accent-primary);
     border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    animation: spin 0.75s linear infinite;
 }
 
 .loading-text {
     margin: 0;
     font-size: 0.9rem;
+    font-weight: 500;
     color: var(--text-secondary);
 }
 
@@ -167,28 +195,35 @@ a:hover { color: var(--text-primary); }
     to { transform: rotate(360deg); }
 }
 
-/* stop page scrolling while loading */
 body.no-scroll {
     overflow: hidden;
 }
 
 /* ---------- Tombol ---------- */
-/* Pakai bersama kelas Bootstrap:  class="btn btn-accent" */
-
-/* Utama: satu aksi terpenting per layar */
 .btn {
-    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1rem;
     font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--text-primary);
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .btn:hover {
     background: var(--bg-card-hover);
+    border-color: color-mix(in srgb, var(--border) 70%, var(--text-muted));
+}
+
+.btn:active {
+    transform: translateY(1px);
 }
 
 .btn:focus-visible {
@@ -199,42 +234,46 @@ body.no-scroll {
 .btn-primary {
     background: var(--accent-primary);
     border-color: var(--accent-primary);
-    color: #151719;
+    color: #FFFFFF;
 }
 
 .btn-primary:hover {
-    background: var(--accent-soft);
-    border-color: var(--accent-soft);
+    background: var(--accent-secondary);
+    border-color: var(--accent-secondary);
+    color: #FFFFFF;
 }
 
 .btn:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
+    transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .spinner { animation-duration: 2s; }
-    .loading-overlay, .loading-box { transition: none; }
+    .loading-overlay, .loading-box, .btn { transition: none; }
 }
 
 .btn-accent {
-    background-color: var(--accent-primary);
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
     border-color: var(--accent-primary);
     color: #FFFFFF;
     font-weight: 600;
+    box-shadow: 0 4px 14px rgba(91, 141, 239, 0.28);
 }
 
 .btn-accent:hover,
 .btn-accent:focus-visible,
 .btn-accent:active {
-    background-color: var(--accent-secondary);
+    background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary));
     border-color: var(--accent-secondary);
     color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(91, 141, 239, 0.36);
 }
 
-/* Sekunder: garis tepi saja */
 .btn-quiet {
-    background: transparent;
+    background: var(--bg-card);
     border: 1px solid var(--border);
     color: var(--text-secondary);
 }
@@ -242,11 +281,10 @@ body.no-scroll {
 .btn-quiet:focus-visible,
 .btn-quiet:active {
     background-color: var(--bg-card-hover);
-    border-color: var(--border);
+    border-color: var(--accent-primary);
     color: var(--text-primary);
 }
 
-/* Ghost: tanpa garis, untuk aksi ringan (ikon, "Batal") */
 .btn-ghost {
     background: transparent;
     border: 1px solid transparent;
@@ -258,7 +296,6 @@ body.no-scroll {
     color: var(--text-primary);
 }
 
-/* Hapus / aksi berbahaya */
 .btn-delete {
     background: transparent;
     border: 1px solid var(--danger);
@@ -269,66 +306,40 @@ body.no-scroll {
 .btn-delete:active {
     background-color: var(--danger);
     border-color: var(--danger);
-    color: var(--bg-main);
+    color: #FFFFFF;
 }
 
+/* Proporsional di dalam topbar (38px x 38px) */
 .btn-theme {
-    z-index: 100;
-
-    width: 52px !important;
-    height: 52px !important;
-    min-width: 52px;
-    min-height: 52px;
-    aspect-ratio: 1 / 1;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px;
+    min-height: 38px;
     padding: 0 !important;
-    box-sizing: border-box;
     flex-shrink: 0;
-
     color: var(--text-secondary);
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-
-    cursor: pointer;
-
-    transition:
-        color 180ms ease,
-        background 180ms ease,
-        border-color 180ms ease,
-        transform 180ms ease;
+    border-radius: var(--radius);
 }
 
 .btn-theme:hover {
     color: var(--accent-primary);
     background: var(--bg-card-hover);
     border-color: var(--accent-primary);
-    transform: translateY(-2px);
-}
-
-.btn-theme:active {
-    transform: scale(0.95);
-}
-
-.btn-theme:focus-visible {
-    outline: none;
-    box-shadow: var(--ring);
+    transform: translateY(-1px);
 }
 
 .btn-theme svg {
-    width: 18px;
-    height: 18px;
-    stroke-width: 1.8;
+    width: 17px;
+    height: 17px;
+    stroke-width: 2;
 }
 
 /* ---------- Form ---------- */
 .form-label {
     color: var(--text-primary);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 500;
 }
 
@@ -348,7 +359,6 @@ body.no-scroll {
     color: var(--text-primary);
 }
 
-/* Chrome mengisi otomatis dengan latar putih; paksa ikut tema */
 .form-control:-webkit-autofill {
     -webkit-box-shadow: 0 0 0 1000px var(--bg-main) inset;
     -webkit-text-fill-color: var(--text-primary);
@@ -357,20 +367,19 @@ body.no-scroll {
 
 .form-text { color: var(--text-muted); }
 
-/* Pesan error/sukses (#pesan). Kosong = otomatis tersembunyi */
 .form-message {
-    padding: 0.65rem 0.85rem;
+    padding: 0.7rem 0.9rem;
     margin-bottom: 1rem;
     border-radius: var(--radius);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     color: var(--danger);
-    background: color-mix(in srgb, var(--danger) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+    background: var(--danger-tint);
+    border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
 }
 .form-message.is-success {
     color: var(--success);
-    background: color-mix(in srgb, var(--success) 14%, transparent);
-    border-color: color-mix(in srgb, var(--success) 45%, transparent);
+    background: var(--success-tint);
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
 }
 .form-message:empty { display: none; }
 
@@ -379,32 +388,71 @@ body.no-scroll {
     background-color: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 0.5rem;
+    padding: 1.15rem;
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
-.card-surface.is-interactive { transition: border-color 0.15s ease, transform 0.15s ease; }
-.card-surface.is-interactive:hover { 
-    border-color: var(--accent-primary);
-    transform: translateY(-2px);
-    color: var(--text-primary);
- }
 
+:root[data-bs-theme="light"] .card-surface {
+    box-shadow: var(--shadow-sm);
+}
+
+.card-surface.is-interactive {
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card-surface.is-interactive:hover {
+    background-color: var(--bg-card-hover);
+    border-color: color-mix(in srgb, var(--accent-primary) 65%, var(--border));
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+    color: var(--text-primary);
+}
+
+/* ---------- Modal Universal (Bootstrap bridge) ---------- */
+.modal-content {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.1rem 1.35rem;
+}
+
+.modal-body {
+    padding: 1.25rem 1.35rem;
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border);
+    padding: 0.9rem 1.35rem;
+}
+
+[data-bs-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(180%);
+}
 
 /* ---------- Badge status ---------- */
 .badge-status {
     display: inline-flex;
     align-items: center;
-    padding: 0.15rem 0.6rem;
+    gap: 0.35rem;
+    padding: 0.22rem 0.65rem;
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-secondary);
     background: var(--bg-card-hover);
 }
-.badge-status.is-success { color: var(--success); background: color-mix(in srgb, var(--success) 16%, transparent); }
-.badge-status.is-warning { color: var(--warning); background: color-mix(in srgb, var(--warning) 16%, transparent); }
-.badge-status.is-danger  { color: var(--danger);  background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.badge-status.is-success { color: var(--success); background: var(--success-tint); }
+.badge-status.is-warning { color: var(--warning); background: var(--warning-tint); }
+.badge-status.is-danger  { color: var(--danger);  background: var(--danger-tint); }
 
-/* ---------- Tabel (kelas "table" Bootstrap) ---------- */
+/* ---------- Tabel ---------- */
 table {
     --bs-table-bg: transparent;
     --bs-table-color: var(--text-primary);
@@ -416,54 +464,10 @@ th, td {
     color: var(--text-secondary);
     font-size: 0.8rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
 }
 
-/* ---------- Header (index.html dan home.html) ---------- */
-.site-header {
-    background-color: var(--bg-sidebar);
-    border-bottom: 1px solid var(--border);
-}
-.site-header .navbar-brand {
-    color: var(--text-primary);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-}
-.site-header .navbar-nav { flex-wrap: nowrap; }
-.site-header .nav-link {
-    color: var(--text-secondary);
-    font-weight: 500;
-    white-space: nowrap;
-    transition: color 0.15s ease;
-}
-.site-header .nav-link:hover,
-.site-header .nav-link:focus-visible,
-.site-header .nav-link.active { color: var(--text-primary); }
-.site-header .nav-user {
-    max-width: 12rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--text-secondary);
-    font-size: 0.95rem;
-}
-
-@media (max-width: 575.98px) {
-    .site-header .navbar-brand { font-size: 1.1rem; margin-right: 0.5rem; }
-    .site-header .nav-link { padding-left: 0.25rem; padding-right: 0.25rem; }
-    .site-header .btn { padding: 0.35rem 0.75rem; font-size: 0.9rem; }
-}
-
-/* ---------- Layout aplikasi ala ClickUp: navigasi kiri, konten kanan ----------
-   <div class="app-shell">
-     <aside class="sidebar"> ...  <a class="sidebar-link active">  </aside>
-     <div class="app-main">
-       <header class="topbar"> ... </header>
-       <main class="app-content"> ... </main>
-     </div>
-   </div>
------------------------------------------------------------------------- */
+/* ---------- Layout aplikasi ala ClickUp ---------- */
 .app-shell {
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
@@ -478,7 +482,7 @@ th, td {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 1rem 0.75rem;
+    padding: 1rem 0.8rem;
     background-color: var(--bg-sidebar);
     border-right: 1px solid var(--border);
 }
@@ -486,41 +490,67 @@ th, td {
 .sidebar-brand {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.25rem 0.75rem 1rem;
+    gap: 0.65rem;
+    padding: 0.35rem 0.6rem;
     color: var(--text-primary);
+    font-size: 1rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
     text-decoration: none;
 }
 
 .sidebar-section {
-    padding: 0.9rem 0.75rem 0.25rem;
+    padding: 1rem 0.75rem 0.3rem;
     color: var(--text-muted);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
 .sidebar-link {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: 0.5rem 0.75rem;
+    gap: 0.65rem;
+    padding: 0.55rem 0.75rem;
     border-radius: var(--radius);
     color: var(--text-secondary);
+    font-size: 0.9rem;
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
+
+.sidebar-link svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    opacity: 0.85;
+}
+
 .sidebar-link:hover {
     background-color: var(--bg-card);
     color: var(--text-primary);
 }
+
+.sidebar-link:hover svg {
+    opacity: 1;
+}
+
 .sidebar-link.active {
-    background-color: var(--bg-card);
-    color: var(--text-primary);
+    background-color: var(--accent-tint);
+    color: var(--accent-soft);
+    font-weight: 600;
     box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+:root[data-bs-theme="light"] .sidebar-link.active {
+    color: var(--accent-primary);
+}
+
+.sidebar-link.active svg {
+    color: var(--accent-primary);
+    opacity: 1;
 }
 
 .app-main {
@@ -532,53 +562,44 @@ th, td {
 .topbar {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 20;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
     height: var(--topbar-h);
-    padding: 0 1.5rem;
-    background-color: var(--bg-main);
+    padding: 0 1.75rem;
+    background-color: color-mix(in srgb, var(--bg-main) 84%, transparent);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
 }
 
 .app-content {
     flex: 1;
-    padding: 1.5rem;
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 1.75rem 2rem 2.5rem;
 }
 
-/* Layar kecil: sidebar menjadi bilah horizontal di atas */
+/* Layar kecil */
 @media (max-width: 767.98px) {
-    .app-shell { grid-template-columns: minmax(0, 1fr); }
-    .sidebar {
-        position: static;
-        height: auto;
-        flex-direction: row;
-        align-items: center;
-        overflow-x: auto;
-        padding: 0.5rem 0.75rem;
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
+    .app-content {
+        padding: 1.15rem 1rem 2rem;
     }
-    .sidebar-brand { padding: 0.25rem 0.5rem; }
-    .sidebar-section { display: none; }
-    .sidebar-link { white-space: nowrap; }
-    .app-content { padding: 1rem; }
 }
 
-/* Base placeholder block */
+/* ---------- Skeleton Loader ---------- */
 .skeleton {
     position: relative;
     overflow: hidden;
-    background-color: #2d333b;
-    border-radius: 4px;
-    color: transparent;          /* hides any text if you reuse real elements */
+    background-color: #252B37;
+    border-radius: 6px;
+    color: transparent;
     pointer-events: none;
     user-select: none;
 }
 
-/* Shimmer sweep */
 .skeleton::after {
     content: "";
     position: absolute;
@@ -587,20 +608,19 @@ th, td {
     background: linear-gradient(
         90deg,
         transparent,
-        rgba(255, 255, 255, 0.6),
+        rgba(255, 255, 255, 0.08),
         transparent
     );
-    animation: shimmer 1.4s infinite;
+    animation: shimmer 1.5s infinite;
 }
 
 @keyframes shimmer {
     100% { transform: translateX(100%); }
 }
 
-/* Text-line placeholders: height matches your text */
 .skeleton-text {
-    height: 1em;
-    margin-bottom: 0.6rem;
+    height: 0.95em;
+    margin-bottom: 0.55rem;
 }
 
 .w-20 { width: 20%; }
@@ -608,24 +628,16 @@ th, td {
 .w-50 { width: 50%; }
 .w-60 { width: 60%; }
 
-/* Don't let the progress bar's own fill color override the skeleton */
 .progress-bar.skeleton {
-    background-color: #2d333b;
+    background-color: #252B37;
 }
 
-/* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
     .skeleton::after { animation: none; }
 }
 
-/* Dark mode (optional) */
-[data-bs-theme="dark"] .skeleton { background-color: #2d333b; }
-[data-bs-theme="dark"] .skeleton::after {
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-}
-
-[data-bs-theme="light"] body { background-color: #F5F6F8; }
-[data-bs-theme="light"] .skeleton { background-color: #e1e4e8; }
+[data-bs-theme="light"] body { background-color: #F4F6FA; }
+[data-bs-theme="light"] .skeleton { background-color: #E2E7F0; }
 [data-bs-theme="light"] .skeleton::after {
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.80), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
 }

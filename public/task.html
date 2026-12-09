@@ -73,8 +73,13 @@
                     >
                         <i data-lucide="sun"></i>
                     </button>
+
+                    <!-- Team join request -->
+                    <div id="inbox">inbox</div>
+
+                    
                     <span class="nav-user">
-                        <span class="d-none d-sm-inline">Welcome, </span><span id="username">...</span>
+                        <span class="d-none d-sm-inline">Hi, </span><span id="username">...</span>
                     </span>
                     <button class="btn btn-quiet" id="btnLogout" type="button">Logout</button>
                 </div>
@@ -163,23 +168,67 @@
 
                     <!-- DETAIL VIEW: shown when the URL is /task?id=2 -->
                     <section id="detailView" class="task-section" hidden>
-
-                        <!-- TOMBOL ADD DETAIL -->
                         <div class="detail-actions">
-                            <button class="btn btn-accent btn-task-action" id="btnEditDetail" type="button">
-                                <i data-lucide="plus" aria-hidden="true"></i>
-                                <span>Edit Task</span>
-                            </button>
-                            
-                            <!-- <button type="button" onclick="history.back()" class="btn btn-outline-light">&larr; Back</button> -->
+                            <a href="/task" class="btn btn-quiet btn-task-action">
+                                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                                <span>Back to Tasks</span>
+                            </a>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-quiet btn-task-action" id="btnCopyLink">
+                                    <i data-lucide="link" aria-hidden="true"></i>
+                                    <span>Copy link</span>
+                                </button>
+                                <button class="btn btn-accent btn-task-action" id="btnEditDetail" type="button">
+                                    <i data-lucide="pencil" aria-hidden="true"></i>
+                                    <span>Edit Task</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <div id="detailContent">
-                            <h2 id="detailName"></h2>
-                            <p id="detailOwner"></p>
-                            <p id="detailDue"></p>
-                            <ul id="detailBody" class="list-unstyled"></ul>
-                            <button type="button" class="btn btn-outline-light mt-3" id="btnCopyLink">Copy link</button>
+                        <div id="detailContent" class="card-surface detail-card">
+                            <div class="detail-header">
+                                <div class="detail-title-row">
+                                    <h2 id="detailName" class="detail-title"></h2>
+                                    <span id="detailStatus" class="badge-status">In Progress</span>
+                                </div>
+                                <p id="detailDescription" class="detail-description" hidden></p>
+                            </div>
+
+                            <div class="detail-meta-grid">
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">
+                                        <i data-lucide="user" aria-hidden="true"></i> Owner
+                                    </span>
+                                    <span id="detailOwner" class="detail-meta-value">—</span>
+                                </div>
+
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">
+                                        <i data-lucide="user-check" aria-hidden="true"></i> Assignee
+                                    </span>
+                                    <span id="detailAssignee" class="detail-meta-value">—</span>
+                                </div>
+
+                                <div class="detail-meta-item">
+                                    <span class="detail-meta-label">
+                                        <i data-lucide="calendar" aria-hidden="true"></i> Due Date
+                                    </span>
+                                    <span id="detailDue" class="detail-meta-value">—</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-checklist-section">
+                                <div class="detail-checklist-head">
+                                    <span class="detail-checklist-title">Checklist Details</span>
+                                    <span id="detailProgressText" class="detail-progress-text">0 / 0 completed</span>
+                                </div>
+                                <div class="progress detail-progress">
+                                    <div id="detailProgressBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                </div>
+
+                                <ul id="detailBody" class="detail-todo-list list-unstyled"></ul>
+                            </div>
                         </div>
                     </section>
 

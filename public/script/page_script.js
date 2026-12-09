@@ -11,6 +11,7 @@ $('btnLogout').addEventListener('click', async () => {
 });
 
 
+
 // ---------- cache helpers ----------
 function readCache(key) {
   const v = localStorage.getItem(key);
@@ -196,4 +197,8 @@ export function sidebar_script() {
       if (readCollapsed()) shell.classList.add('is-collapsed');
       render();
   }
+}
+
+export function inbox_script() {
+  
 }
