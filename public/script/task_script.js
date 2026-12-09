@@ -48,22 +48,20 @@ const editView = $('editView');
 
 
 // ---------- detail view ----------
-function formatAssignee(raw) {
-  if (!raw) return 'Unassigned';
-  if (Array.isArray(raw)) {
-    const names = raw.map(u => (typeof u === 'object' ? u.username ?? u.name : u)).filter(Boolean);
-    return names.length ? names.join(', ') : 'Unassigned';
-  }
-  return typeof raw === 'object' ? (raw.username ?? raw.name ?? 'Unassigned') : String(raw);
+function formatAssignees(data) {
+  if (data.team_id === null) return '—';                 // personal task
+  if (data.for_everyone) return 'Everyone';               // team task, no assignees
+  return data.assignees.map(u => u.username).join(', ');
 }
 
-function renderDetail(data, details) {
+function renderDetail(data) {
+  const details = data.details ?? [];
   const total = Number(data.total ?? details.length);
   const done = Number(data.done ?? details.filter(d => d.done).length);
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const isFinished = Boolean(data.finished) || (total > 0 && done >= total);
 
-  // Name & Finished indicator
+  // Name & status
   const nameEl = $('detailName');
   nameEl.textContent = data.name ?? '';
   nameEl.classList.toggle('is-finished', isFinished);
@@ -81,68 +79,66 @@ function renderDetail(data, details) {
     statusEl.textContent = 'In Progress';
   }
 
-  // Task Description
+  // Description
   const descEl = $('detailDescription');
   const descText = (data.description ?? '').trim();
   descEl.textContent = descText;
   descEl.hidden = !descText;
 
-  // Owner, Assignee & Due Date
-  $('detailOwner').textContent = data.owner ?? '—';
-  $('detailAssignee').textContent = formatAssignee(data.assignee ?? data.assigned_to ?? data.assignees);
+  // Owner, assignees, due date
+  $('detailOwner').textContent = data.owner_username ?? '—';
+  $('detailAssignee').textContent = formatAssignees(data);
   $('detailDue').textContent = data.due
     ? new Date(data.due).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
     : 'No due date';
 
-  // Done & Total Progress
+  // Progress
   $('detailProgressText').textContent = `${done} / ${total} completed (${pct}%)`;
   const bar = $('detailProgressBar');
   bar.style.width = `${pct}%`;
   bar.classList.toggle('bg-success', isFinished);
 
-  // Separated Todo Checklist Items
+  // Checklist
   const body = $('detailBody');
   body.replaceChildren();
 
   if (details.length === 0) {
-    const empty = makeEl('li', 'detail-todo-empty', 'Belum ada item checklist pada task ini.');
-    body.append(empty);
+    body.append(makeEl('li', 'detail-todo-empty', 'Belum ada item checklist pada task ini.'));
     return;
   }
 
   for (const item of details) {
     const isDone = Boolean(item.done);
     const li = makeEl('li', `detail-todo-item${isDone ? ' is-done' : ''}`);
-    if (item.id) li.dataset.detailId = item.id;
+    li.dataset.detailId = item.id;
 
-    // Baris utama checklist (Checkbox + Judul Todo)
-    const head = makeEl('div', 'detail-todo-head');
+    // the whole row is a <label>, so clicking anywhere on it toggles the checkbox
+    const head = makeEl('label', 'detail-todo-head');
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
+    checkbox.name = 'done';
+    checkbox.value = item.id;
     checkbox.className = 'form-check-input detail-todo-check';
     checkbox.checked = isDone;
-    checkbox.setAttribute('aria-label', item.name ?? item.title ?? 'Todo item');
+    checkbox.dataset.original = String(isDone);   // to detect what changed on submit
+    checkbox.addEventListener('change', () => {
+      li.classList.toggle('is-done', checkbox.checked);
+    });
 
-    const title = makeEl('span', 'detail-todo-title', item.name ?? item.title ?? '');
-    head.append(checkbox, title);
+    head.append(checkbox, makeEl('span', 'detail-todo-title', item.name ?? ''));
     li.append(head);
 
-    // Deskripsi / instruksi terpisah (hanya tampil jika tidak null/kosong)
+    // description stays OUTSIDE the label, so it isn't part of the click target
     const itemDesc = (item.description ?? '').trim();
-    if (itemDesc) {
-      li.append(makeEl('p', 'detail-todo-desc', itemDesc));
-    }
+    if (itemDesc) li.append(makeEl('p', 'detail-todo-desc', itemDesc));
 
-    // Keterangan selesai oleh X / assignee item
-    const completedBy = item.completed_by ?? item.done_by ?? item.finished_by ?? null;
-    if ((isDone && completedBy) || item.assignee) {
+    if (isDone && item.completed_by_username) {
+      const when = item.completed_at
+        ? ` · ${new Date(item.completed_at).toLocaleDateString([], { dateStyle: 'medium' })}`
+        : '';
       const meta = makeEl('div', 'detail-todo-meta');
-      if (isDone && completedBy) {
-        meta.append(makeEl('span', 'badge-status is-success', `✓ Completed by ${completedBy}`));
-      }
-      if (item.assignee) {
-        meta.append(makeEl('span', 'badge-status', `Assignee: ${formatAssignee(item.assignee)}`));
-      }
+      meta.append(makeEl('span', 'badge-status is-success',
+        `✓ Completed by ${item.completed_by_username}${when}`));
       li.append(meta);
     }
 
@@ -158,10 +154,26 @@ async function showDetailView(id) {
   showOnly(detailView);
   showLoading();
   try {
-    $('btnEditDetail').onclick = () => location.replace(`/task?id=${encodeURIComponent(id)}&action=edit`);
     const data = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
-    const details = data.details;
-    renderDetail(data, details);
+    renderDetail(data);
+
+    $('checklistForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const changes = [...e.currentTarget.querySelectorAll('input[name="done"]')]
+      .filter(cb => String(cb.checked) !== cb.dataset.original)
+      .map(cb => ({ id: Number(cb.value), done: cb.checked }));
+
+    if (changes.length === 0) return;
+
+      // TODO: send to the task_details endpoint once it exists
+    console.log('would submit:', changes);
+  });
+
+    const editBtn = $('btnEditDetail');
+    editBtn.hidden = !data.can_manage;   // only owner / leader / co-leader
+    editBtn.onclick = () => location.replace(`/task?id=${encodeURIComponent(id)}&action=edit`);
+
     if (window.lucide) lucide.createIcons();
   } catch (err) {
     handleError(err);
@@ -376,7 +388,8 @@ async function showEditView(id) {
   $('btnEditSubmit').disabled = false;
   showLoading();
   try {
-    const [task, details] = apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
+    const task = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
+    const details = task.details;
 
     $('editName').value = task.name || '';
     $('editDescription').value = task.description || '';
