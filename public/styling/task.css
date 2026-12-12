@@ -32,9 +32,12 @@
   stroke-width: 2.2;
 }
 
-select.locked {
+select.locked,
+.task-form-card .form-select:disabled {
   pointer-events: none;
-  background-color: #eee;
+  background-color: var(--bg-sidebar);
+  color: var(--text-secondary);
+  opacity: 0.78;
 }
 
 #addDetails .detail-row:last-child .btn-remove-detail { visibility: hidden; }
@@ -242,4 +245,332 @@ select.locked {
 @media (max-width: 640px) {
   .detail-card { padding: 1.15rem; }
   .detail-meta-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Create & Edit Task Form ---------- */
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 880px;
+  margin-bottom: 1.25rem;
+}
+
+.task-form-card {
+  max-width: 880px;
+  padding: 1.75rem;
+}
+
+.task-form-header {
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.task-form-title {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.task-form-subtitle {
+  margin: 0.3rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.form-required {
+  color: var(--danger);
+  margin-left: 0.15rem;
+}
+
+.form-optional {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.task-form-card .form-control,
+.task-form-card .form-select {
+  padding: 0.6rem 0.85rem;
+}
+
+.task-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* ---------- Wadah pilihan Assignee (Team task) ---------- */
+.task-assignee-box {
+  padding: 1.05rem 1.15rem;
+  border-radius: var(--radius);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+  animation: assigneeReveal 0.18s ease;
+}
+
+@keyframes assigneeReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.task-assignee-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.task-assignee-head .form-label {
+  margin: 0;
+}
+
+.assignee-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+/* Tiap anggota tim berbentuk chip yang bisa diklik */
+.assignee-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.48rem 0.8rem;
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.assignee-chip:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border));
+  background-color: var(--bg-card-hover);
+}
+
+.assignee-chip:has(input:checked) {
+  border-color: var(--accent-primary);
+  background-color: color-mix(in srgb, var(--accent-primary) 13%, var(--bg-card));
+}
+
+.assignee-chip .form-check-input {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  background-color: var(--bg-main);
+  border-color: var(--border);
+}
+
+.assignee-chip .form-check-input:checked {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.assignee-chip-icon {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.assignee-chip:has(input:checked) .assignee-chip-icon {
+  color: var(--accent-primary);
+}
+
+.assignee-chip-role {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+/* Fallback jika tim JS merender .form-check standar Bootstrap */
+#addAssignees .form-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+#addAssignees .form-check-input {
+  margin: 0;
+  float: none;
+}
+
+#addAssignees .form-check-label {
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.assignee-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-assignee-box {
+    animation: none;
+  }
+}
+
+/* Wadah daftar checklist / details */
+.task-details-box {
+  padding: 1.05rem 1.15rem;
+  border-radius: var(--radius);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+}
+
+.task-details-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.task-details-head .form-label {
+  margin: 0;
+}
+
+.task-details-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Menata .detail-row yang di-render oleh task_script.js */
+#addDetails .detail-row,
+.detail-list .detail-row {
+  align-items: center !important;
+  gap: 0.6rem !important;
+  margin-bottom: 0.6rem !important;
+}
+
+#addDetails .detail-row:last-child,
+.detail-list .detail-row:last-child {
+  margin-bottom: 0 !important;
+}
+
+.detail-row .detail-name {
+  flex: 1 1 38%;
+  background-color: var(--bg-card);
+}
+
+.detail-row .detail-description {
+  flex: 1 1 54%;
+  background-color: var(--bg-card);
+}
+
+.detail-row .form-control:focus {
+  background-color: var(--bg-card);
+}
+
+.detail-row .btn-remove-detail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  line-height: 1;
+  border-color: var(--border);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.detail-row .btn-remove-detail:hover {
+  border-color: var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+/* Footer aksi form */
+.task-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .task-form-card {
+    padding: 1.15rem;
+  }
+
+  .task-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Di layar kecil, nama & tombol hapus di baris 1, deskripsi penuh di baris 2 */
+  #addDetails .detail-row,
+  .detail-list .detail-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem !important;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem !important;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+
+  #addDetails .detail-row:last-child,
+  .detail-list .detail-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .detail-row .detail-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .detail-row .btn-remove-detail {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .detail-row .detail-description {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .task-form-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .task-form-footer .btn {
+    width: 100%;
+    text-align: center;
+  }
 }

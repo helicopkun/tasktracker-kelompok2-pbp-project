@@ -206,25 +206,67 @@
                         <p id="pesanTask"></p>
 
                         <!-- Modal Task Detail -->
-                        <div class="modal fade" id="taskModal" tabindex="-1" aria-labelledby="taskName" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="taskName">Task..</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        <p class="modal-sm" id="taskOwner">By..</p>
-                                    </div>
-                                    <div class="modal-body" id="taskDetails" style="height: 300px; overflow-y: auto;">
-                                        <p style="color: var(--warning);">Task details</p>
-                                        <p style="color: var(--success);">Task details &check;</p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <p class="task-due modal-ver" id="taskDue">Due in..</p>
-                                        <button type="button" class="btn btn-accent" id="btnTaskDetail">View details</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+<div class="modal fade task-modal" id="taskModal" tabindex="-1" aria-labelledby="taskName" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header task-modal-header">
+                <div class="task-modal-heading">
+                    <div class="task-modal-meta">
+                        <span class="task-modal-owner">
+                            <i class="bi bi-folder2" aria-hidden="true"></i>
+                            <a id="taskOwner" style="text-decoration: none;">Personal</a>
+                        </span>
+                        <span class="badge-status" id="taskStatus">In Progress</span>
+                    </div>
+                    <h5 class="modal-title task-modal-title" id="taskName">Task..</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body task-modal-body">
+                <!-- Deskripsi Task -->
+                <div class="task-modal-section" id="taskDescWrap">
+                    <span class="task-modal-label">Description</span>
+                    <p class="task-modal-desc" id="taskDescription">No description provided.</p>
+                </div>
+
+                <!-- Ringkasan Progress (done / total) -->
+                <div class="task-modal-section" id="taskProgressWrap">
+                    <div class="task-modal-progress-head">
+                        <span class="task-modal-label">Progress</span>
+                        <span class="task-modal-progress-stat">
+                            <span id="taskProgressCount">0/0</span>
+                            <span class="task-modal-dot" aria-hidden="true">&bull;</span>
+                            <strong id="taskProgressPct">0%</strong>
+                        </span>
+                    </div>
+                    <div class="progress task-modal-progress">
+                        <div class="progress-bar" id="taskProgressBar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <!-- Checklist / Sub-details -->
+                <div class="task-modal-section">
+                    <span class="task-modal-label">Checklist</span>
+                    <div class="task-modal-checklist" id="taskDetails">
+                        <p class="task-modal-empty">Loading..</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer task-modal-footer">
+                <div class="task-modal-due-wrap">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    <p class="task-due modal-ver" id="taskDue">Due in..</p>
+                </div>
+                <button type="button" class="btn btn-accent task-modal-cta" id="btnTaskDetail">
+                    <span>View details</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
                     </section>
 
                     <!-- Modal Manage Team -->

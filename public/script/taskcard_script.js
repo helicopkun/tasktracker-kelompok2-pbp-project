@@ -28,14 +28,14 @@ export async function loadTasksCard(
     const body = await res.json();
     if (myId !== requestId) return;
     if (res.status === 401) return (location.href = '/index');
-    if (!res.ok) throw new Error(body.pesan || 'Gagal mengambil data');
+    if (!res.ok) throw new Error(body.pesan || 'Failed to fetch data');
 
     const data = normalize(body);
 
     if (data.length === 0) {
       $('pesanTask').hidden = false;
       $('taskContainer').replaceChildren();
-      tampilPesan($('pesanTask'), 'Belum ada task');
+      tampilPesan($('pesanTask'), 'No tasks yet');
       return;
     }
 
@@ -90,31 +90,91 @@ const body = modal.querySelector('#taskDetails');
 const name = modal.querySelector('#taskName');
 const owner = modal.querySelector('#taskOwner');
 const due = modal.querySelector('#taskDue');
+const statusEl = modal.querySelector('#taskStatus');
+const descEl = modal.querySelector('#taskDescription');
+const progressWrap = modal.querySelector('.task-modal-progress');
+const progressCount = modal.querySelector('#taskProgressCount');
+const progressPct = modal.querySelector('#taskProgressPct');
+const progressBar = modal.querySelector('#taskProgressBar');
 
 const dataCache = new Map();
 let reqId = 0;
 
-function renderTaskCard(data) {
+function renderTaskCard(data, fallbackDesc = '') {
   name.textContent = data.name;
-  owner.textContent = data.team_name ? data.team_name : 'Personal';
-  const dueDate = pisahWaktu(data.due);
-  due.textContent = `${dueText(data.due)} | ${dueDate.tanggal} ${dueDate.jam}`;
+  owner.textContent = data.team_name || 'Personal';
+  if (data.team_name) {
+    owner.href = `/team?id=${data.team_id}`;
+  }
+
+  // Description
+  const desc = (data.description ?? fallbackDesc ?? '').trim();
+  descEl.textContent = desc || 'No description provided.';
+  descEl.classList.toggle('is-empty', !desc);
+
+  // Hitung done/total dari details (fallback ke data.done & data.total)
+  const details = Array.isArray(data.details) ? data.details : [];
+  const total = details.length || data.total || 0;
+  const done = details.length ? details.filter(d => d.done).length : (data.done || 0);
+  const pct = total ? Math.round((done / total) * 100) : (data.finished ? 100 : 0);
+
+  const isDone = Boolean(data.finished) || (total > 0 && pct >= 100);
+  const isOverdue = !isDone && data.due && Math.ceil((new Date(data.due) - Date.now()) / 86400000) < 0;
+
+  // Status badge & warna progress bar
+  statusEl.className = 'badge-status';
+  progressWrap.className = 'progress task-modal-progress';
+  if (isDone) {
+    statusEl.textContent = 'Completed';
+    statusEl.classList.add('is-success');
+    progressWrap.classList.add('is-done');
+  } else if (isOverdue) {
+    statusEl.textContent = 'Overdue';
+    statusEl.classList.add('is-danger');
+    progressWrap.classList.add('is-overdue');
+  } else {
+    statusEl.textContent = 'In Progress';
+    statusEl.classList.add('is-warning');
+    progressWrap.classList.add('is-warning');
+  }
+
+  progressCount.textContent = `${done}/${total} done`;
+  progressPct.textContent = `${pct}%`;
+  progressBar.style.width = `${pct}%`;
+  progressBar.setAttribute('aria-valuenow', String(pct));
+
+  // Due date di footer
   due.className = 'task-due modal-ver';
-  if (data.finished) { due.classList.add('done'); due.textContent = `\u2714`}
-  else if (Math.ceil((new Date(data.due) - Date.now()) / 86400000) < 0) { due.classList.add('overdue'); }
-  else { due.classList.add('due'); }
+  if (isDone) {
+    due.classList.add('done');
+    due.textContent = 'Completed \u2714';
+  } else if (data.due) {
+    const dueDate = pisahWaktu(data.due);
+    due.textContent = `${dueText(data.due)} | ${dueDate.tanggal} ${dueDate.jam}`;
+    due.classList.add(isOverdue ? 'overdue' : 'due');
+  } else {
+    due.textContent = 'No due date';
+  }
 
-  const body = modal.querySelector('#taskDetails');
-
-  if (data.details.length === 0) {
-    body.textContent = 'Belum ada detail';
+  // Checklist
+  if (details.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'task-modal-empty';
+    empty.textContent = 'No checklist items yet.';
+    body.replaceChildren(empty);
     return;
   }
-  const items = data.details.map(d => {
-    const p = document.createElement('p');
-    p.style.color = d.done ? 'var(--success)' : 'var(--warning)';
-    p.textContent = d.done ? `${d.name} \u2714` : d.name;
-    return p;
+
+  const items = details.map(d => {
+    const row = document.createElement('div');
+    row.className = `task-detail-item ${d.done ? 'is-done' : 'is-pending'}`;
+    const icon = document.createElement('i');
+    icon.className = d.done ? 'bi bi-check-circle-fill' : 'bi bi-circle';
+    icon.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    text.textContent = d.name;
+    row.append(icon, text);
+    return row;
   });
   body.replaceChildren(...items);
 }
@@ -124,6 +184,12 @@ btnTaskDetail.addEventListener('click', () => {
   const id = btnTaskDetail.dataset.taskId;
   if (id) window.location.href = `/task?id=${encodeURIComponent(id)}`;
 });
+
+modal.addEventListener('hide.bs.modal', () => {
+  if (document.activeElement) {
+    document.activeElement.blur();
+  }
+})
 
 modal.addEventListener('show.bs.modal', async (e) => {
   const card = e.relatedTarget;
@@ -146,9 +212,9 @@ modal.addEventListener('show.bs.modal', async (e) => {
     dataCache.set(taskId, data);
     renderTaskCard(data);
   } catch (err) {
-    console.error(err);                       // no reference to `data` here
+    console.error(err);
     if (myId !== reqId) return;
-    [name, owner, due, body].forEach(el => { el.textContent = 'Gagal memuat data'; });
+    [name, owner, due, body].forEach(el => { el.textContent = 'Failed to fetch data'; });
   }
 });
 

@@ -2,12 +2,15 @@ import { $ } from "./utils_script.js";
 // ---------- API helper ----------
 export async function apiGet(url) {
   const res = await fetch(url, { credentials: 'same-origin' });  // sends the token cookie
+  let data = null;
+  try { data = await res.json(); } catch { /* empty or non-JSON body */ }
+
   if (!res.ok) {
-    const err = new Error('request failed');
+    const err = new Error(data?.pesan || 'fetch failed');
     err.status = res.status;
     throw err;
   }
-  return res.json();
+  return data;
 }
 
 export async function apiPost(url, body) {
@@ -17,12 +20,16 @@ export async function apiPost(url, body) {
     credentials: 'same-origin',
     body: JSON.stringify(body)
   });
+
+  let data = null;
+  try { data = await res.json(); } catch { /* empty or non-JSON body */ }
+
   if (!res.ok) {
-    const err = new Error('request failed');
+    const err = new Error(data?.pesan || 'request failed');
     err.status = res.status;
     throw err;
   }
-  return res.json();
+  return data;
 }
 
 export async function apiPut(url, body) {
@@ -32,12 +39,15 @@ export async function apiPut(url, body) {
     credentials: 'same-origin',
     body: JSON.stringify(body)
   });
+  let data = null;
+  try { data = await res.json(); } catch { /* empty or non-JSON body */ }
+
   if (!res.ok) {
-    const err = new Error('request failed');
+    const err = new Error(data?.pesan || 'update failed');
     err.status = res.status;
     throw err;
   }
-  return res.json();
+  return data;
 }
 
 // ---------- Error helper ----------

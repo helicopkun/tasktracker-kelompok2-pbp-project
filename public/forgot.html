@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskTracker | Forgot Password</title>
+    <link rel="stylesheet" href="styling/style.css">
+    <link rel="stylesheet" href="styling/login.css">
+</head>
+<body>
+    <main>
+        <section>
+            <a class="brand" href="/"><img src="assets/image.png" alt="" height="28">TaskTracker</a>
+            <h1>Forgot your password?</h1>
+            <p>Enter your account email and we'll send you a 6-digit code.</p>
+
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email">
+            
+
+            <p id="message" role="status" aria-live="polite"></p>
+            <button id="sendBtn" type="button">Send code</button>
+            <p class="login-callout"><a href="/login">Back to login</a></p>
+        </section>
+    </main>
+    <script type="module" src="script/forgot_script.js"></script>
+</body>
+</html>

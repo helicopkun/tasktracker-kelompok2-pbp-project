@@ -12,54 +12,152 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.use(cookieParser());
 app.set('trust proxy', 1);
+const nodemailer = require('nodemailer');
+const crypto = require('crypto');
+const bcrypt = require('bcrypt');
 
+// Create once, outside handlers
+const mailer = nodemailer.createTransport({
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true,
+  auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD },
+});
 
-//API request
-app.post(`${API}/login`, async (req, res) => {
-  const { username, password } = req.body;
+const hashOtp = (code) =>
+  crypto.createHmac('sha256', process.env.OTP_SECRET).update(code).digest('hex');
+
+function setAuthCookie(res, userId, days = 30) {
+  const token = jwt.sign({ uid: userId }, process.env.JWT_SECRET, { expiresIn: `${days}d` });
+  res.cookie('token', token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 1000 * 60 * 60 * 24 * days,
+  });
+}
+
+// Generates, stores and emails an OTP. Throws { status, pesan } on cooldown.
+async function sendOtp(userId, email, purpose = 'verify') {
+  const { rows: last } = await db.query(
+    `SELECT 1 FROM email_otps WHERE user_id = $1 AND created_at > now() - interval '60 seconds'`,
+    [userId]
+  );
+  if (last.length) throw { status: 429, pesan: 'Please wait 60 seconds before requesting a new code' };
+
+  const code = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
+
+  await db.query('DELETE FROM email_otps WHERE user_id = $1', [userId]);
+  await db.query(
+    `INSERT INTO email_otps (user_id, code_hash, purpose, expires_at)
+     VALUES ($1, $2, $3, now() + interval '10 minutes')`,
+    [userId, hashOtp(code), purpose]
+  );
+
+  await mailer.sendMail({
+    from: `"TaskTracker" <${process.env.GMAIL_USER}>`,
+    to: email,
+    subject: purpose === 'reset' ? 'Your password reset code' : 'Your verification code',
+    text: `Your code is ${code}. It expires in 10 minutes. If you didn't request it, ignore this email.`,
+  });
+}
+
+// ---------- REGISTER ----------
+app.post(`${API}/register`, async (req, res) => {
+  const { username, email, password } = req.body;
+  if (!/^\S+@\S+\.\S+$/.test(email || '')) {
+    return res.status(400).json({ pesan: 'Invalid email' });
+  }
+  try {
+    const hash = await bcrypt.hash(password, 10);
+    const { rows } = await db.query(
+      'INSERT INTO users (username, email, password) VALUES ($1, $2, $3) RETURNING id',
+      [username, email.toLowerCase(), hash]
+    );
+    await sendOtp(rows[0].id, email);
+    // No cookie yet: the user must verify first
+    res.json({ needsVerification: true, email });
+  } catch (err) {
+    if (err.code === '23505') return res.status(400).json({ pesan: 'Username or email already taken' });
+    if (err.status) return res.status(err.status).json({ pesan: err.pesan });
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+// ---------- VERIFY OTP ----------
+app.post(`${API}/verify-otp`, async (req, res) => {
+  const { email, code } = req.body;
   try {
     const { rows } = await db.query(
-      'SELECT username, id FROM users WHERE username = $1 AND password = $2',
-      [username, password]
+     `SELECT u.id, u.username, u.password, o.id AS otp_id, o.code_hash, o.purpose, o.attempts, o.expires_at
+      FROM users u JOIN email_otps o ON o.user_id = u.id
+      WHERE u.email = $1`,
+      [(email || '').toLowerCase()]
     );
-    if (!rows.length) return res.status(400).json({ pesan: 'Invalid username or password!' });
+    const row = rows[0];
+    if (!row || new Date(row.expires_at) < new Date()) {
+      return res.status(400).json({ pesan: 'Code expired. Please request a new one.' });
+    }
+    if (row.attempts >= 5) {
+      return res.status(429).json({ pesan: 'Too many attempts. Request a new code.' });
+    }
 
-    const token = jwt.sign({ uid: rows[0].id }, process.env.JWT_SECRET, { expiresIn: '1d' });
-    res.cookie('token', token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 1000 * 60 * 60 * 24 * 1,
-    });
-    res.json({ username });
+    const a = Buffer.from(hashOtp(String(code)));
+    const b = Buffer.from(row.code_hash);
+    if (!crypto.timingSafeEqual(a, b)) {
+      await db.query('UPDATE email_otps SET attempts = attempts + 1 WHERE id = $1', [row.otp_id]);
+      return res.status(400).json({ pesan: 'Wrong code' });
+    }
 
+    await db.query('DELETE FROM email_otps WHERE user_id = $1', [row.id]); // single-use
+    if (row.purpose === 'reset') {
+      // Proved email ownership, but do NOT log in. Hand back a reset token instead.
+      return res.json({ resetToken: makeResetToken(row) });
+    }
+    await db.query('UPDATE users SET email_verified = true WHERE id = $1', [row.id]);
+
+    setAuthCookie(res, row.id);
+    res.json({ username: row.username });
   } catch (err) {
     console.error(err);
     res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
-app.post(`${API}/register`, async (req, res) => {
+// ---------- RESEND ----------
+app.post(`${API}/resend-otp`, async (req, res) => {
+  const { email } = req.body;
+  try {
+    const { rows } = await db.query('SELECT id FROM users WHERE email = $1', [(email || '').toLowerCase()]);
+    if (rows.length) await sendOtp(rows[0].id, email);
+    res.json({ ok: true }); // same response whether or not the email exists
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ pesan: err.pesan });
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+// ---------- LOGIN (updated) ----------
+app.post(`${API}/login`, async (req, res) => {
   const { username, password } = req.body;
   try {
     const { rows } = await db.query(
-      'INSERT INTO users (username, password) VALUES ($1, $2) RETURNING id',
-      [username, password]
+      'SELECT id, username, password, email, email_verified FROM users WHERE username = $1',
+      [username]
     );
-
-    const token = jwt.sign({ uid: rows[0].id }, process.env.JWT_SECRET, { expiresIn: '30d' });
-    res.cookie('token', token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 1000 * 60 * 60 * 24 * 30,
-    });
-    res.json({ username });
-    
-  } catch (err) {
-    if (err.code === '23505') {
-      return res.status(400).json({ pesan: 'Username already taken' });
+    const user = rows[0];
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(400).json({ pesan: 'Invalid username or password!' });
     }
+    if (!user.email_verified) {
+      if (user.email) await sendOtp(user.id, user.email).catch(() => {});
+      return res.json({ needsVerification: true, email: user.email });
+    }
+    setAuthCookie(res, user.id, 1);
+    res.json({ username: user.username });
+  } catch (err) {
     console.error(err);
     res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
@@ -69,6 +167,67 @@ app.post(`${API}/logout`, (req, res) => {
   res.clearCookie('token');
   res.json({ ok: true });
 });
+
+const RESET_SECRET = process.env.JWT_SECRET + ':reset'; // different from the login secret
+
+const pwFingerprint = (passwordHash) =>
+  crypto.createHmac('sha256', process.env.OTP_SECRET).update(passwordHash).digest('hex').slice(0, 16);
+
+const makeResetToken = (user) =>
+  jwt.sign({ uid: user.id, pwf: pwFingerprint(user.password) }, RESET_SECRET, { expiresIn: '10m' });
+
+app.post(`${API}/forgot-password`, async (req, res) => {
+  const email = String(req.body.email || '').toLowerCase();
+  
+  try {
+    const { rows } = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+    if (!rows.length) {
+      return res.status(404).json({ pesan: 'No account found with that email.' });
+    }
+    await sendOtp(rows[0].id, email, 'reset'); // let the 60s cooldown error through too
+    res.json({ ok: true });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ pesan: err.pesan });
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.post(`${API}/reset-password`, async (req, res) => {
+  const { resetToken, password } = req.body;
+  try {
+    let payload;
+    try {
+      payload = jwt.verify(String(resetToken), RESET_SECRET);
+    } catch {
+      return res.status(400).json({ pesan: 'Reset session expired. Please start again. 1st' });
+    }
+
+    const { rows } = await db.query('SELECT id, password FROM users WHERE id = $1', [payload.uid]);
+    const user = rows[0];
+    if (!user || pwFingerprint(user.password) !== payload.pwf) {
+      return res.status(400).json({ pesan: 'Reset session expired. Please start again. 2nd' });
+    }
+
+    const hash = await bcrypt.hash(password, 10);
+    // Conditional on the old hash, so two simultaneous requests can't both succeed
+    const result = await db.query(
+      `UPDATE users SET password = $1, email_verified = true
+       WHERE id = $2 AND password = $3`,
+      [hash, user.id, user.password]
+    );
+    if (!result.rowCount) {
+      return res.status(400).json({ pesan: 'Reset session expired. Please start again. 3rd' });
+    }
+
+    res.clearCookie('token');
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
 
 
 //Security Login | Middleware
@@ -82,8 +241,9 @@ function requireLogin(req, res, next) {
   }
 }
 
-//Require login APIs
 
+
+//Require login APIs
 // GET APIs
 app.get(`${API}/me`, requireLogin, async (req, res) => {
   try {
@@ -132,12 +292,12 @@ app.get(`${API}/tasks`, requireLogin, async (req, res) => {
               COALESCE(tm.name, 'Personal') AS owner,
               COUNT(td.task_id)::int AS total,
               (COUNT(td.task_id) FILTER (WHERE td.done))::int AS done
-       FROM tasks t
-       LEFT JOIN teams tm ON tm.id = t.team_id
-       LEFT JOIN task_details td ON td.task_id = t.id
-       WHERE ${where}
-       GROUP BY t.id, tm.name
-       ORDER BY t.due ASC`,
+      FROM tasks t
+      LEFT JOIN teams tm ON tm.id = t.team_id
+      LEFT JOIN task_details td ON td.task_id = t.id
+      WHERE ${where}
+      GROUP BY t.id, tm.name
+      ORDER BY t.finished ASC, t.due ASC`,
       [req.userId]
     );
     res.json(rows);
@@ -217,125 +377,6 @@ app.get(`${API}/tasks/:id`, requireLogin, async (req, res) => {
     res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
-
-// app.get(`${API}/tasks/:id/details`, requireLogin, async (req, res) => {
-//   const taskId = Number(req.params.id);
-//   if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'This task doesnt exist' });
-  
-//   try {
-//     const { rowCount } = await db.query(`
-//     SELECT 1 FROM tasks t
-//     WHERE t.id = $1
-//       AND (
-//         (t.team_id IS NULL AND t.owner_id = $2)
-//         OR EXISTS (
-//           SELECT 1 FROM team_members tm
-//           WHERE tm.team_id = t.team_id AND tm.member_id = $2
-//         )
-//       )`, [taskId, req.userId]);
-
-//     if (!rowCount) return res.status(404).json({ pesan: 'This task doesnt exist' });
-
-//     const { rows } = await db.query(
-//       'SELECT * FROM task_details WHERE task_id = $1 ORDER BY done ASC',
-//       [taskId]
-//     );
-//     res.json(rows);
-
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).json({ pesan: 'Something went wrong in the server' });
-//   }
-// });
-
-// app.get(`${API}/tasks/:id/full`, requireLogin, async (req, res) => {
-//   const taskId = req.params.id;
-//   if (!/^\d+$/.test(taskId)) {
-//     return res.status(400).json({ pesan: 'Invalid task id' });
-//   }
-
-//   try {
-//     const { rows } = await db.query(
-//       `SELECT
-//          t.id, t.name, t.description, t.due, t.finished,
-//          t.team_id, tm.name AS team_name,
-//          t.owner_id, ou.username AS owner_username, ou.avatar_url AS owner_avatar_url,
-
-//          -- can the viewer edit/manage this task? (handy for showing buttons)
-//          (t.owner_id = $1 OR EXISTS (
-//            SELECT 1 FROM team_members m
-//            WHERE m.team_id = t.team_id AND m.member_id = $1
-//              AND m.role IN ('leader', 'co_leader')
-//          )) AS can_manage,
-
-//          COALESCE((
-//            SELECT json_agg(json_build_object(
-//                     'id', td.id,
-//                     'name', td.name,
-//                     'description', td.description,
-//                     'done', td.done,
-//                     'completed_at', td.completed_at,
-//                     'completed_by_user_id', td.completed_by_user_id,
-//                     'completed_by_username', cu.username
-//                   ) ORDER BY td.id)
-//            FROM task_details td
-//            LEFT JOIN users cu ON cu.id = td.completed_by_user_id
-//            WHERE td.task_id = t.id
-//          ), '[]'::json) AS details,
-
-//          COALESCE((
-//            SELECT json_agg(json_build_object(
-//                     'id', u.id,
-//                     'username', u.username,
-//                     'avatar_url', u.avatar_url
-//                   ) ORDER BY u.username)
-//            FROM task_assignees ta
-//            JOIN users u ON u.id = ta.user_id
-//            WHERE ta.task_id = t.id
-//          ), '[]'::json) AS assignees
-
-//        FROM tasks t
-//        JOIN users ou ON ou.id = t.owner_id
-//        LEFT JOIN teams tm ON tm.id = t.team_id
-//        WHERE t.id = $2
-//          AND (
-//            (t.team_id IS NULL AND t.owner_id = $1)
-//            OR EXISTS (
-//              SELECT 1
-//              FROM team_members m
-//              WHERE m.team_id = t.team_id
-//                AND m.member_id = $1
-//                AND (
-//                  m.role IN ('leader', 'co_leader')
-//                  OR t.owner_id = $1
-//                  OR NOT EXISTS (SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id)
-//                  OR EXISTS (
-//                    SELECT 1 FROM task_assignees ta
-//                    WHERE ta.task_id = t.id AND ta.user_id = $1
-//                  )
-//                )
-//            )
-//          )`,
-//       [req.userId, taskId]
-//     );
-
-//     // 404 for both "doesn't exist" and "not allowed", so ids can't be probed
-//     if (rows.length === 0) {
-//       return res.status(404).json({ pesan: 'Task not found' });
-//     }
-
-//     const task = rows[0];
-//     res.json({
-//       ...task,
-//       for_everyone: task.team_id !== null && task.assignees.length === 0,
-//       total: task.details.length,
-//       done: task.details.filter((d) => d.done).length,
-//     });
-//   } catch (err) {
-//     console.error(err);
-//     res.status(500).json({ pesan: 'Something went wrong in the server' });
-//   }
-// });
 
 app.get(`${API}/stats`, requireLogin, async (req, res) => {
   try {

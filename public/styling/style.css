@@ -589,6 +589,262 @@ th, td {
     }
 }
 
+/* ---------- Task Preview Modal (#taskModal) ---------- */
+.task-modal .modal-dialog {
+    max-width: 520px;
+}
+
+.task-modal .modal-content {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    color: var(--text-primary);
+    overflow: hidden;
+}
+
+.task-modal-header {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.4rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.task-modal-heading {
+    min-width: 0;
+    flex: 1;
+}
+
+.task-modal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+}
+
+.task-modal-owner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.task-modal-owner i {
+    color: var(--accent-primary);
+    font-size: 0.8rem;
+}
+
+.task-modal-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.task-modal-header .btn-close {
+    margin: 0;
+    flex-shrink: 0;
+    opacity: 0.65;
+}
+
+.task-modal-header .btn-close:hover {
+    opacity: 1;
+}
+
+/* Body */
+.task-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: 1.15rem 1.4rem;
+}
+
+.task-modal-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.task-modal-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.task-modal-desc {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.task-modal-desc.is-empty {
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+/* Progress */
+.task-modal-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.task-modal-progress-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.task-modal-progress-stat strong {
+    color: var(--text-primary);
+}
+
+.task-modal-dot {
+    color: var(--text-muted);
+}
+
+.task-modal-progress {
+    height: 7px;
+    border-radius: 999px;
+    background-color: var(--border);
+    --bs-progress-bg: var(--border);
+    --bs-progress-bar-bg: var(--accent-primary);
+}
+
+.task-modal-progress.is-done    { --bs-progress-bar-bg: var(--success); }
+.task-modal-progress.is-warning { --bs-progress-bar-bg: var(--warning); }
+.task-modal-progress.is-overdue { --bs-progress-bar-bg: var(--danger); }
+
+/* Checklist */
+.task-modal-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 0.15rem;
+}
+
+/* Support struktur item baru (.task-detail-item) maupun <p> lama */
+.task-modal-checklist > p,
+.task-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.task-detail-item {
+    color: var(--text-primary);
+}
+
+.task-detail-item i {
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.task-detail-item.is-done {
+    color: var(--text-secondary);
+    border-color: color-mix(in srgb, var(--success) 30%, var(--border-subtle));
+}
+
+.task-detail-item.is-done i {
+    color: var(--success);
+}
+
+.task-detail-item.is-done span {
+    text-decoration: line-through;
+    opacity: 0.85;
+}
+
+.task-detail-item.is-pending i {
+    color: var(--warning);
+}
+
+.task-modal-empty {
+    color: var(--text-muted) !important;
+    font-style: italic;
+}
+
+/* Footer */
+.task-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1.4rem;
+    border-top: 1px solid var(--border-subtle);
+    background-color: color-mix(in srgb, var(--bg-main) 45%, var(--bg-card));
+}
+
+.task-modal-due-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.task-modal-due-wrap i {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+.task-modal-due-wrap .task-due.modal-ver {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.task-modal-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+@media (max-width: 575.98px) {
+    .task-modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .task-modal-cta {
+        justify-content: center;
+        width: 100%;
+    }
+}
+
 /* ---------- Skeleton Loader ---------- */
 .skeleton {
     position: relative;

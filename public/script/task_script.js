@@ -9,7 +9,7 @@ sidebar_script();
 async function startPage() {
   loadUsername();
   loadTeam();
-
+  lucide.createIcons();
   try {
     await checkLogin();
 
@@ -32,6 +32,7 @@ async function startPage() {
       btnCreateTask();
     }
 
+
   } catch (err) {
     handleError(err)
   }
@@ -49,7 +50,7 @@ const editView = $('editView');
 
 // ---------- detail view ----------
 function formatAssignees(data) {
-  if (data.team_id === null) return '—';                 // personal task
+  if (data.team_id === null) return 'Personal';                 // personal task
   if (data.for_everyone) return 'Everyone';               // team task, no assignees
   return data.assignees.map(u => u.username).join(', ');
 }
@@ -103,7 +104,7 @@ function renderDetail(data) {
   body.replaceChildren();
 
   if (details.length === 0) {
-    body.append(makeEl('li', 'detail-todo-empty', 'Belum ada item checklist pada task ini.'));
+    body.append(makeEl('li', 'detail-todo-empty', 'No item for sub-task.'));
     return;
   }
 
@@ -153,6 +154,13 @@ function showOnly(view) {
 async function showDetailView(id) {
   showOnly(detailView);
   showLoading();
+  $('back-link').addEventListener('click', (e) => {
+    // Only go back if there is a previous page in the current tab's history
+    if (window.history.length > 1) {
+      e.preventDefault();
+      window.history.back();
+    }
+  });
   try {
     const data = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
     renderDetail(data);

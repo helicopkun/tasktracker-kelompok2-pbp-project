@@ -1,10 +1,11 @@
 import { API, $, tampilPesan, themeScript, showLoading, hideLoading } from './utils_script.js'
+import { apiPost } from './api_script.js';
 
 themeScript();
 
 async function init() {
   const res = await fetch(`${API}/me`);
-  if (res.ok) return (location.href = '/home.html');
+  if (res.ok) return (location.href = '/home');
 }
 init();
 
@@ -27,26 +28,24 @@ form.addEventListener('submit', async (e) => {
 
   if ($('password').value !== $('pwConfirm').value) {
     $('pwConfirm').value = '';
-    tampilPesan($('pesan'), 'Password tidak sama!');
+    tampilPesan($('pesan'), 'Password isnt the same!');
 
     return;
   }
 
   showLoading('Registering...');
   try {
-    const res = await fetch(`${API}/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: $('username').value,
-        password: $('password').value,
-      }),
-    });
+    
+    const data = await apiPost(`${API}/register`, { 
+      username: $('username').value.trim(),
+      email: $('email').value.trim(),
+      password: $('password').value
+     });
+    if (data.needsVerification) {
+      sessionStorage.setItem('pendingEmail', data.email);
+      location.href = '/verify';
+    } 
 
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.pesan || 'Register gagal');
-
-    location.href = '/home';
   } catch (error) {
     hideLoading();
     updateButton();

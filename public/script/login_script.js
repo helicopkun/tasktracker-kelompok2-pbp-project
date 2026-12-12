@@ -1,10 +1,11 @@
 import { API, $, tampilPesan, themeScript, showLoading, hideLoading } from './utils_script.js';
+import { apiPost } from './api_script.js';
 
 themeScript();
 
 async function init() {
   const res = await fetch(`${API}/me`);
-  if (res.ok) return (location.href = '/home.html');
+  if (res.ok) return (location.href = '/home');
 }
 init();
 
@@ -26,19 +27,16 @@ form.addEventListener('submit', async (e) => {
   showLoading('Logging in...');
 
   try {
-    const res = await fetch(`${API}/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: $('username').value,
-        password: $('password').value,
-      }),
-    });
-
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.pesan || 'Login gagal');
-
-    location.href = '/home';
+    const data = await apiPost(`${API}/login`, { 
+      username: $('username').value.trim(),
+      password: $('password').value
+     });
+    if (data.needsVerification) {
+      sessionStorage.setItem('pendingEmail', data.email);
+      location.href = '/verify';
+    } else {
+      location.href = '/home';
+    }
   } catch (error) {
     hideLoading();
     updateButton();

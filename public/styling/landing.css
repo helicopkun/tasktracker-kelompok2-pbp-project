@@ -1,0 +1,74 @@
+/* Everything is scoped to .landing */
+html:has(.landing){scroll-behavior:smooth;scroll-padding-top:80px}
+body.landing{overflow-x:clip}
+.landing .app-content{max-width:none;padding:0}
+.landing .site-header{background:var(--bg-main);border-bottom:1px solid var(--border)}
+.landing .navbar-brand{color:var(--text-primary)}
+.landing a.btn{min-height:38px}
+.landing .wrap{width:min(1000px,100% - 2.5rem);margin-inline:auto}
+.landing h1,.landing h2,.landing h3{color:var(--text-primary);letter-spacing:-.03em}
+.landing p{color:var(--text-secondary)}
+.landing a:focus-visible,.landing button:focus-visible{outline:2px solid var(--accent-primary);outline-offset:3px}
+
+.landing .hero{text-align:center;padding:4.5rem 0 3rem;animation:in .7s both}
+.landing h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.08}
+.landing .hero p{max-width:34rem;margin:1.25rem auto 2rem;font-size:1.1rem}
+.landing .cta{display:inline-block;margin:.25rem;padding:.75rem 1.4rem;border-radius:8px;border:1px solid var(--accent-primary);background:var(--accent-primary);color:#fff;text-decoration:none;font-weight:600;transition:transform .2s}
+.landing .cta:hover{transform:translateY(-2px)}
+.landing .ghost{background:transparent;color:var(--text-primary);border-color:var(--border)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+
+/* Slideshow */
+.landing .show{border:1px solid var(--border);border-radius:16px;background:var(--bg-card);padding:clamp(1.25rem,4vw,3rem);animation:in .7s .2s both}
+.landing .slides{display:grid}
+.landing .slide{grid-area:1/1;min-width:0;display:grid;grid-template-columns:1fr 1.25fr;gap:2.5rem;align-items:center;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .6s,transform .6s,visibility .6s}
+.landing .slide.active{opacity:1;visibility:visible;transform:none}
+.landing .mock{border:1px solid var(--border);border-radius:10px;background:var(--bg-main);padding:0 1rem 1rem;min-height:300px;min-width:0;font-size:.9rem}
+.landing .mock-bar{padding:.8rem 0;border-bottom:1px solid var(--border);font-weight:600;margin-bottom:.5rem}
+.landing .mock ul{list-style:none;margin:0;padding:0}
+.landing .mock li{display:flex;align-items:center;gap:.7rem;padding:.7rem 0;border-bottom:1px solid var(--border)}
+.landing .mock li b{width:16px;height:16px;flex:none;border:1.5px solid var(--text-secondary);border-radius:4px}
+.landing .mock li.done b{background:var(--accent-primary);border-color:var(--accent-primary)}
+.landing .mock li.done span{text-decoration:line-through}
+.landing .mock small{display:block;color:var(--text-secondary)}
+.landing .mock .badge-status{margin-left:auto;white-space:nowrap}
+.landing .mock-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem}
+.landing .rail{display:flex;flex-direction:column;gap:.25rem;border-right:1px solid var(--border);padding:.25rem .75rem 0 0;color:var(--text-secondary);font-size:.8rem}
+.landing .rail span{padding:.3rem .6rem;border-radius:var(--radius-sm)}
+.landing .rail .on{background:var(--accent-tint);color:var(--accent-primary)}
+@media(max-width:575px){.landing .mock-body{grid-template-columns:minmax(0,1fr)}.landing .rail{display:none}}
+.landing .people{display:flex;align-items:center;gap:.4rem;padding:.5rem 0}
+.landing .people i{width:34px;height:34px;border-radius:50%;border:1px solid var(--accent-primary);display:grid;place-items:center;font-style:normal;font-size:.75rem}
+.landing .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:.5rem 0}
+.landing .stats p{margin:0;font-size:.75rem}
+.landing .stats strong{display:block;font-size:1.8rem;color:var(--text-primary)}
+.landing .meter{display:flex;justify-content:space-between;flex-wrap:wrap;margin:.8rem 0}
+.landing .meter i{width:100%;height:6px;margin-top:.3rem;background:linear-gradient(90deg,var(--accent-primary) var(--v),var(--border) var(--v))}
+.landing .activity{margin:.9rem 0 0;border-left:2px solid var(--accent-primary);padding-left:.7rem}
+.landing .controls{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:1.5rem;flex-wrap:wrap}
+.landing .controls button{min-width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-primary)}
+.landing .dots{display:flex}
+.landing .dots button{width:36px;min-width:36px;border:0}
+.landing .dots button::after{content:"";display:block;width:8px;height:8px;margin:auto;border-radius:8px;background:var(--text-secondary);transition:width .3s}
+.landing .dots button[aria-current="true"]::after{width:24px;background:var(--accent-primary)}
+.landing .sample{text-align:center;font-size:.8rem;margin:.75rem 0 0}
+
+.landing .features{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem;padding:6rem 0}
+.landing .feature{border-top:1px solid var(--border);padding-top:1.5rem}
+.landing .feature svg{color:var(--accent-primary);margin-bottom:1rem}
+.landing .feature h3{font-size:1.2rem}
+.landing .closing{text-align:center;border-block:1px solid var(--border);padding:4rem 0}
+.landing .foot{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding:2rem 0;color:var(--text-secondary)}
+.landing .foot strong{color:var(--text-primary)}.landing .foot small{margin-left:auto}
+
+.js .landing [data-reveal]{transition:opacity .7s,transform .7s}
+.js .landing [data-reveal]:not(.in){opacity:0;transform:translateY(20px)}
+
+@media(max-width:767px){
+  .landing .slide,.landing .features{grid-template-columns:minmax(0,1fr)}
+  .landing .slide{gap:1.25rem;align-content:start}
+  .landing .features{padding:4rem 0;gap:1.5rem}
+  .landing .hero{padding-top:3rem}
+}
+@media(max-width:420px){.landing .brand-name{display:none}}
+@media(prefers-reduced-motion:reduce){html:has(.landing){scroll-behavior:auto}.landing *{animation:none!important;transition:none!important}}

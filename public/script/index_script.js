@@ -4,6 +4,6 @@ themeScript();
 
 async function init() {
   const res = await fetch(`${API}/me`);
-  if (res.ok) return (location.href = '/home.html');
+  if (res.ok) return (location.href = '/home');
 }
 init();

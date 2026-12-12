@@ -10,7 +10,7 @@ sidebar_script();
 async function startPage() {
   loadUsername();
   loadTeam();
-  
+  lucide.createIcons();
   try {
     await checkLogin();
 
@@ -56,6 +56,11 @@ async function showListView() {
   showOnly(listView);
   const teams = await apiGet(`${API}/teams-card`);
   $('teamContainer').replaceChildren(...teams.map(createTeamCard));
+  if (teams.length === 0) {
+      $('pesanTeam').hidden = false;
+      tampilPesan($('pesanTeam'), 'You havent joined a team');
+      return;
+    }
 }
 
 async function showDetailView(id) {
