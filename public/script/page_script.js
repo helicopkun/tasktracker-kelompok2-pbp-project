@@ -1,14 +1,6 @@
 import { $, API, tampilPesan } from './utils_script.js';
+import './inbox_script.js';
 
-
-
-$('btnLogout').addEventListener('click', async () => {
-    await fetch(`${API}/logout`, {
-      method: 'POST'
-    });
-    clearSession();
-    location.href = '/index';
-});
 
 
 
@@ -93,6 +85,16 @@ function displayTeam(data) {
     tableTeam.appendChild(tr);
     });
 }
+
+window.addEventListener('storage', (event) => {
+  if (event.key === 'username') {
+    loadUsername({ force: true });
+  }
+  if (event.key === 'teams') {
+    loadTeam({ force: true});
+  }
+});
+
 
 // ---------- auth ----------
 export async function checkLogin() {
@@ -197,8 +199,4 @@ export function sidebar_script() {
       if (readCollapsed()) shell.classList.add('is-collapsed');
       render();
   }
-}
-
-export function inbox_script() {
-  
 }

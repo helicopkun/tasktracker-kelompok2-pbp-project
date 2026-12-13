@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskTracker | Forgot Password</title>
+    <link rel="stylesheet" href="styling/style.css">
+    <link rel="stylesheet" href="styling/change.css">
+</head>
+<body>
+    <main>
+        <section id="changeView">
+            <a class="brand" href="/"><img src="assets/image.png" alt="" height="28">TaskTracker</a>
+
+            <svg class="key-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="8" cy="15" r="4"/>
+                <path d="M10.85 12.15 19 4"/>
+                <path d="m18 5 2 2"/>
+                <path d="m15 8 2 2"/>
+            </svg>
+
+            <h1>Change your password</h1>
+            <p class="subtitle">Enter your account email and we'll send you a 6-digit code.</p>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+            </div>
+
+            <p id="message" role="status" aria-live="polite"></p>
+            <button id="sendBtn" type="button">Send code</button>
+
+            <p class="back-row">Remember your password? <a href="/login">Back to login</a></p>
+            <p class="note">We'll send a 6-digit verification code to verify your account.</p>
+        </section>
+    </main>
+    <script type="module" src="script/change_script.js"></script>
+</body>
+</html>

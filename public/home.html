@@ -47,6 +47,12 @@
                 <span class="sidebar-label">Teams</span>
             </a>
 
+            <span class="sidebar-section">Account</span>
+            <a class="sidebar-link" href="/profile">
+                <i data-lucide="user-circle" aria-hidden="true"></i>
+                <span class="sidebar-label">Profile</span>
+            </a>
+
             <div class="sidebar-section-row">
                 <span class="sidebar-section">Your Team</span>
                 <button type="button" class="sidebar-add"
@@ -91,13 +97,98 @@
                         <i data-lucide="sun"></i>
                     </button>
 
-                    <!-- Team join request -->
-                    <div id="inbox">inbox</div>
+                    <div class="inbox-wrapper">
+                        <button id="inbox" class="btn btn-quiet" type="button" aria-haspopup="true" aria-expanded="false">
+                            Inbox <span id="inbox-badge" class="inbox-badge" hidden>0</span>
+                        </button>
 
-                    <span class="nav-user">
-                        <span class="d-none d-sm-inline">Hi,&nbsp;</span><span id="username"></span>
-                    </span>
-                    <button class="btn btn-quiet" id="btnLogout" type="button">Logout</button>
+                        <div id="inbox-dropdown" class="inbox-dropdown" hidden>
+                            <div class="inbox-header">
+                                <h4>Notifications</h4>
+                                <button id="inbox-mark-all" class="btn btn-ghost inbox-mark-read" type="button">Mark all read</button>
+                            </div>
+
+                            <!-- Real items get rendered here by inbox.js -->
+                            <div id="inbox-list" class="inbox-list" aria-live="polite"></div>
+
+                            <!-- Loading skeleton (shown while fetching) -->
+                            <div id="inbox-skeleton" class="inbox-skeleton" hidden>
+                                <div class="inbox-item inbox-item-skeleton">
+                                    <div class="skeleton-line skeleton-line-long"></div>
+                                    <div class="skeleton-line skeleton-line-short"></div>
+                                </div>
+                                <div class="inbox-item inbox-item-skeleton">
+                                    <div class="skeleton-line skeleton-line-long"></div>
+                                    <div class="skeleton-line skeleton-line-short"></div>
+                                </div>
+                                <div class="inbox-item inbox-item-skeleton">
+                                    <div class="skeleton-line skeleton-line-long"></div>
+                                    <div class="skeleton-line skeleton-line-short"></div>
+                                </div>
+                            </div>
+
+                            <!-- Empty state -->
+                            <div id="inbox-empty" class="inbox-empty" hidden>No new notifications</div>
+
+                            <!-- Error state -->
+                            <div id="inbox-error" class="inbox-error" hidden>
+                                <span>Couldn't load notifications.</span>
+                                <button id="inbox-retry" class="btn btn-ghost" type="button">Retry</button>
+                            </div>
+                        </div>
+
+                        <!-- ===== Item templates (inert, cloned by inbox.js) ===== -->
+
+                        <!-- 1. Owner/admin side: someone wants to join -->
+                        <template id="tpl-join_request">
+                            <div class="inbox-item is-unread">
+                                <div class="inbox-item-text">
+                                    <strong data-slot="user"></strong> wants to join <strong data-slot="team"></strong>
+                                    <span class="inbox-time" data-slot="time"></span>
+                                </div>
+                                <div class="inbox-actions">
+                                    <button class="btn btn-primary" type="button" data-action="accept">Accept</button>
+                                    <button class="btn btn-delete" type="button" data-action="reject">Decline</button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- 2. Applicant side: outcome of my request -->
+                        <template id="tpl-join_outcome">
+                            <div class="inbox-item is-unread">
+                                <div class="inbox-item-text">
+                                    Your request to join <strong data-slot="team"></strong> was <strong data-slot="status"></strong>
+                                    <span class="inbox-time" data-slot="time"></span>
+                                </div>
+                                <div class="inbox-actions">
+                                    <button class="btn btn-delete" type="button" data-action="mark-read">Mark as read</button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- 3. Member side: I was assigned to a task -->
+                        <template id="tpl-task_assigned">
+                            <div class="inbox-item is-unread">
+                                <div class="inbox-item-text">
+                                    You were assigned to <strong data-slot="task"></strong> in <strong data-slot="team"></strong>
+                                    <span class="inbox-time" data-slot="time"></span>
+                                </div>
+                                <div class="inbox-actions">
+                                    <button class="btn btn-delete" type="button" data-action="mark-read">Mark as read</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+
+                    <a href="/profile" class="nav-user" title="Open profile" aria-label="Open profile">
+                        <span class="nav-user-text">
+                            <span class="d-none d-sm-inline">Hi, </span><span id="username">...</span>
+                        </span>
+                        <span class="nav-user-avatar" id="navAvatar" aria-hidden="true">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+                    </a>
                 </div>
             </header>
 

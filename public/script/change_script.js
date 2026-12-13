@@ -26,7 +26,7 @@ sendBtn.onclick = async () => {
   showMessage('');
 
   try {
-    await apiPost(`${API}/forgot-password`, { email });
+    await apiPost(`${API}/change-password`, { email });
     sessionStorage.setItem('pendingEmail', email);
     location.href = '/verify?action=reset';
   } catch (err) {

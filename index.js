@@ -16,7 +16,6 @@ const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 
-// Create once, outside handlers
 const mailer = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 465,
@@ -37,7 +36,6 @@ function setAuthCookie(res, userId, days = 30) {
   });
 }
 
-// Generates, stores and emails an OTP. Throws { status, pesan } on cooldown.
 async function sendOtp(userId, email, purpose = 'verify') {
   const { rows: last } = await db.query(
     `SELECT 1 FROM email_otps WHERE user_id = $1 AND created_at > now() - interval '60 seconds'`,
@@ -62,7 +60,6 @@ async function sendOtp(userId, email, purpose = 'verify') {
   });
 }
 
-// ---------- REGISTER ----------
 app.post(`${API}/register`, async (req, res) => {
   const { username, email, password } = req.body;
   if (!/^\S+@\S+\.\S+$/.test(email || '')) {
@@ -75,7 +72,6 @@ app.post(`${API}/register`, async (req, res) => {
       [username, email.toLowerCase(), hash]
     );
     await sendOtp(rows[0].id, email);
-    // No cookie yet: the user must verify first
     res.json({ needsVerification: true, email });
   } catch (err) {
     if (err.code === '23505') return res.status(400).json({ pesan: 'Username or email already taken' });
@@ -85,7 +81,6 @@ app.post(`${API}/register`, async (req, res) => {
   }
 });
 
-// ---------- VERIFY OTP ----------
 app.post(`${API}/verify-otp`, async (req, res) => {
   const { email, code } = req.body;
   try {
@@ -110,9 +105,8 @@ app.post(`${API}/verify-otp`, async (req, res) => {
       return res.status(400).json({ pesan: 'Wrong code' });
     }
 
-    await db.query('DELETE FROM email_otps WHERE user_id = $1', [row.id]); // single-use
+    await db.query('DELETE FROM email_otps WHERE user_id = $1', [row.id]);
     if (row.purpose === 'reset') {
-      // Proved email ownership, but do NOT log in. Hand back a reset token instead.
       return res.json({ resetToken: makeResetToken(row) });
     }
     await db.query('UPDATE users SET email_verified = true WHERE id = $1', [row.id]);
@@ -125,13 +119,12 @@ app.post(`${API}/verify-otp`, async (req, res) => {
   }
 });
 
-// ---------- RESEND ----------
 app.post(`${API}/resend-otp`, async (req, res) => {
   const { email } = req.body;
   try {
     const { rows } = await db.query('SELECT id FROM users WHERE email = $1', [(email || '').toLowerCase()]);
     if (rows.length) await sendOtp(rows[0].id, email);
-    res.json({ ok: true }); // same response whether or not the email exists
+    res.json({ ok: true });
   } catch (err) {
     if (err.status) return res.status(err.status).json({ pesan: err.pesan });
     console.error(err);
@@ -139,7 +132,6 @@ app.post(`${API}/resend-otp`, async (req, res) => {
   }
 });
 
-// ---------- LOGIN (updated) ----------
 app.post(`${API}/login`, async (req, res) => {
   const { username, password } = req.body;
   try {
@@ -168,7 +160,7 @@ app.post(`${API}/logout`, (req, res) => {
   res.json({ ok: true });
 });
 
-const RESET_SECRET = process.env.JWT_SECRET + ':reset'; // different from the login secret
+const RESET_SECRET = process.env.JWT_SECRET + ':reset';
 
 const pwFingerprint = (passwordHash) =>
   crypto.createHmac('sha256', process.env.OTP_SECRET).update(passwordHash).digest('hex').slice(0, 16);
@@ -176,7 +168,7 @@ const pwFingerprint = (passwordHash) =>
 const makeResetToken = (user) =>
   jwt.sign({ uid: user.id, pwf: pwFingerprint(user.password) }, RESET_SECRET, { expiresIn: '10m' });
 
-app.post(`${API}/forgot-password`, async (req, res) => {
+app.post(`${API}/change-password`, async (req, res) => {
   const email = String(req.body.email || '').toLowerCase();
   
   try {
@@ -184,7 +176,7 @@ app.post(`${API}/forgot-password`, async (req, res) => {
     if (!rows.length) {
       return res.status(404).json({ pesan: 'No account found with that email.' });
     }
-    await sendOtp(rows[0].id, email, 'reset'); // let the 60s cooldown error through too
+    await sendOtp(rows[0].id, email, 'reset');
     res.json({ ok: true });
   } catch (err) {
     if (err.status) return res.status(err.status).json({ pesan: err.pesan });
@@ -210,7 +202,7 @@ app.post(`${API}/reset-password`, async (req, res) => {
     }
 
     const hash = await bcrypt.hash(password, 10);
-    // Conditional on the old hash, so two simultaneous requests can't both succeed
+  
     const result = await db.query(
       `UPDATE users SET password = $1, email_verified = true
        WHERE id = $2 AND password = $3`,
@@ -270,7 +262,7 @@ app.get(`${API}/tasks`, requireLogin, async (req, res) => {
       WHERE m.team_id = t.team_id
         AND m.member_id = $1
         AND (
-          m.role IN ('leader', 'co_leader')   -- managers see everything
+          m.role IN ('owner', 'admin')   -- managers see everything
           OR t.owner_id = $1                  -- task creator always sees it
           OR NOT EXISTS (                     -- no assignees = everyone
             SELECT 1 FROM task_assignees ta WHERE ta.task_id = t.id
@@ -313,7 +305,7 @@ const TASK_SELECT = `
     t.team_id, tm.name AS team_name,
     t.owner_id, ou.username AS owner_username, ou.avatar_url AS owner_avatar_url,
     (t.owner_id = $1
-      OR COALESCE(my.role IN ('leader', 'co_leader'), false)) AS can_manage,
+      OR COALESCE(my.role IN ('owner', 'admin'), false)) AS can_manage,
     COALESCE(d.items, '[]'::json) AS details,
     COALESCE(a.items, '[]'::json) AS assignees
   FROM tasks t
@@ -364,6 +356,120 @@ async function getTask(userId, taskId) {
   return rows[0] ? shapeTask(rows[0]) : null;
 }
 
+const LVL = { owner: 3, admin: 2, member: 1 };
+
+async function getTeamRole(q, teamId, userId) {
+  const { rows } = await q.query(`
+    SELECT role FROM (
+      SELECT 'owner' AS role, 0 AS prio FROM teams WHERE id = $1 AND owner_id = $2
+      UNION ALL
+      SELECT role, 1 AS prio FROM team_members WHERE team_id = $1 AND member_id = $2
+    ) x
+    ORDER BY prio
+    LIMIT 1`, [teamId, userId]);
+  return rows[0]?.role ?? null;
+}
+
+async function getAssignableIds(q, teamId, myRole) {
+  const { rows } = await q.query(`
+    SELECT DISTINCT ON (member_id) member_id, role FROM (
+      SELECT owner_id AS member_id, 'owner' AS role, 0 AS prio FROM teams WHERE id = $1
+      UNION ALL
+      SELECT member_id, role, 1 AS prio FROM team_members WHERE team_id = $1
+    ) x
+    ORDER BY member_id, prio`, [teamId]);
+  const myLvl = LVL[myRole] ?? 1;
+  return new Set(
+    rows.filter(r => (LVL[r.role] ?? 1) <= myLvl).map(r => Number(r.member_id))
+  );
+}
+
+async function resolveAssignees(q, { teamId, role, userId, requested }) {
+  if (teamId === null) return { ids: [], allowed: new Set() };   // personal task: no assignees
+
+  const allowed = await getAssignableIds(q, teamId, role);
+  let ids = Array.isArray(requested) ? [...new Set(requested.map(Number))] : [];
+  if (ids.some(id => !allowed.has(id))) return { error: 'Invalid assignee' };
+  if (!ids.length && role !== 'owner') ids = [userId];
+  return { ids, allowed };
+}
+
+async function saveAssignees(client, { taskId, teamId, role, allowed, ids }) {
+  if (role === 'owner') {
+    await client.query(`DELETE FROM task_assignees WHERE task_id = $1`, [taskId]);
+  } else {
+    await client.query(
+      `DELETE FROM task_assignees WHERE task_id = $1 AND user_id = ANY($2::int[])`,
+      [taskId, [...allowed]]
+    );
+  }
+  if (ids.length) {
+    await client.query(`
+      INSERT INTO task_assignees (task_id, team_id, user_id)
+      SELECT $1::bigint, $2::int, u FROM unnest($3::int[]) AS u
+      ON CONFLICT DO NOTHING`, [taskId, teamId, ids]);
+  }
+}
+
+async function getTaskAccess(q, taskId, userId) {
+  const { rows } = await q.query(`
+    SELECT t.team_id FROM tasks t
+    WHERE t.id = $1
+      AND (
+        (t.team_id IS NULL AND t.owner_id = $2)
+        OR t.team_id IN (
+          SELECT id FROM teams WHERE owner_id = $2
+          UNION
+          SELECT team_id FROM team_members WHERE member_id = $2
+        )
+      )`, [taskId, userId]);
+  return rows[0] ?? null;
+}
+
+app.get(`${API}/tasks/assignee`, requireLogin, async (req, res) => {
+  try {
+    const { rows } = await db.query(`
+      WITH members AS (
+        SELECT DISTINCT ON (team_id, member_id) team_id, member_id, role
+        FROM (
+          SELECT id AS team_id, owner_id AS member_id, 'owner' AS role, 0 AS prio
+          FROM teams
+          UNION ALL
+          SELECT team_id, member_id, role, 1 AS prio
+          FROM team_members
+        ) x
+        ORDER BY team_id, member_id, prio
+      ),
+      ranked AS (
+        SELECT team_id, member_id, role,
+               CASE role WHEN 'owner' THEN 3 WHEN 'admin' THEN 2 ELSE 1 END AS lvl
+        FROM members
+      )
+      SELECT t.id   AS team_id,
+             t.name AS team_name,
+             me.role AS my_role,
+             me.member_id AS my_id,            -- was me.id (no such column in "ranked")
+             json_agg(
+               json_build_object(
+                 'member_id', r.member_id,
+                 'username',  u.username,
+                 'role',      r.role
+               ) ORDER BY u.username
+             ) AS assignees
+      FROM ranked me
+      JOIN teams t  ON t.id = me.team_id
+      JOIN ranked r ON r.team_id = me.team_id AND r.lvl <= me.lvl
+      JOIN users u  ON u.id = r.member_id
+      WHERE me.member_id = $1
+      GROUP BY t.id, t.name, me.role, me.member_id   -- me.member_id added
+      ORDER BY t.name`, [req.userId]);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
 app.get(`${API}/tasks/:id`, requireLogin, async (req, res) => {
   const taskId = Number(req.params.id);
   if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'This task doesnt exist' });
@@ -377,6 +483,7 @@ app.get(`${API}/tasks/:id`, requireLogin, async (req, res) => {
     res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
+
 
 app.get(`${API}/stats`, requireLogin, async (req, res) => {
   try {
@@ -476,6 +583,133 @@ app.get(`${API}/teams-card`, requireLogin, async (req, res) => {
   }
 });
 
+app.get(`${API}/teams/join-request`, requireLogin, async (req,  res) => {
+  try {
+    const query = `
+    SELECT
+      r.id,
+      r.team_id,
+      t.name         AS team_name,
+      r.user_id      AS applicant_id,
+      u.username     AS applicant_username,
+      r.requested_at
+    FROM team_join_requests r
+    JOIN teams t ON t.id = r.team_id
+    JOIN users u ON u.id = r.user_id
+    WHERE r.status = 'pending'
+      AND EXISTS (
+        SELECT 1
+        FROM team_members m
+        WHERE m.team_id = r.team_id
+          AND m.member_id = $1
+          AND m.role IN ('owner', 'admin')
+      )
+    ORDER BY r.requested_at DESC;
+    `;
+    const { rows } = await db.query(query, [req.userId]);
+    res.json(rows);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.get(`${API}/teams/join-notification`, requireLogin, async (req, res) => {
+  try {
+    const query = `
+    SELECT
+      r.id,
+      r.team_id,
+      t.name       AS team_name,
+      r.status,
+      r.decided_at
+    FROM team_join_requests r
+    JOIN teams t ON t.id = r.team_id
+    WHERE r.user_id = $1
+      AND r.status IN ('accepted', 'rejected')
+      AND r.applicant_seen_at IS NULL
+    ORDER BY r.decided_at DESC;
+    `;
+    const { rows } = await db.query(query, [req.userId]);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.get(`${API}/teams/task-notification`, requireLogin, async (req, res) => {
+  try {
+    const query = `
+    SELECT
+      ta.task_id,
+      t.name        AS task_name,
+      ta.team_id,
+      tm.name       AS team_name,
+      ta.assigned_at
+    FROM task_assignees ta
+    JOIN tasks t  ON t.id  = ta.task_id
+    JOIN teams tm ON tm.id = ta.team_id
+    WHERE ta.user_id = $1
+      AND ta.member_seen_at IS NULL
+      AND t.owner_id <> $1          -- don't notify people about tasks they assigned themselves
+    ORDER BY ta.assigned_at DESC;
+    `;
+    const { rows } = await db.query(query, [req.userId]);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.get(`${API}/teams/inbox-count`, requireLogin, async (req, res) => {
+  try {
+    const query = `
+    SELECT
+      (
+        SELECT count(*)::int
+        FROM team_join_requests r
+        WHERE r.status = 'pending'
+          AND EXISTS (
+            SELECT 1 FROM team_members m
+            WHERE m.team_id = r.team_id
+              AND m.member_id = $1
+              AND m.role IN ('owner', 'admin')
+          )
+      ) AS pending_requests,
+      (
+        SELECT count(*)::int
+        FROM team_join_requests
+        WHERE user_id = $1
+          AND status IN ('accepted', 'rejected')
+          AND applicant_seen_at IS NULL
+      ) AS unread_outcomes,
+      (
+        SELECT count(*)::int
+        FROM task_assignees ta
+        JOIN tasks t ON t.id = ta.task_id
+        WHERE ta.user_id = $1
+          AND ta.member_seen_at IS NULL
+          AND t.owner_id <> $1
+      ) AS unread_tasks;
+    `;
+    const { rows } = await db.query(query, [req.userId]);
+    const { pending_requests, unread_outcomes, unread_tasks } = rows[0];
+
+    res.json({
+      pendingRequests: pending_requests,
+      unreadOutcomes: unread_outcomes,
+      unreadTasks: unread_tasks,
+      total: pending_requests + unread_outcomes + unread_tasks,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
 app.get(`${API}/teams/:id`, requireLogin, async (req, res) => {
   const teamId = req.params.id;
   try {
@@ -532,7 +766,6 @@ app.get(`${API}/teams/:id/tasks`, requireLogin, async (req, res) => {
       [req.userId, teamId]
     );
 
-    // only when empty: tell "no tasks" apart from "not a member"
     if (rows.length === 0) {
       const member = await db.query(
         `SELECT 1 FROM team_members WHERE team_id = $1 AND member_id = $2`,
@@ -550,119 +783,64 @@ app.get(`${API}/teams/:id/tasks`, requireLogin, async (req, res) => {
   }
 });
 
-app.get(`${API}/teams/join-request`, requireLogin, async (req,  res) => {
-  try {
-    const query = `
-    SELECT
-      r.id,
-      r.team_id,
-      t.name         AS team_name,
-      r.user_id      AS applicant_id,
-      u.username     AS applicant_username,
-      r.requested_at
-    FROM team_join_requests r
-    JOIN teams t ON t.id = r.team_id
-    JOIN users u ON u.id = r.user_id
-    WHERE r.status = 'pending'
-      AND EXISTS (
-        SELECT 1
-        FROM team_members m
-        WHERE m.team_id = r.team_id
-          AND m.member_id = $1
-          AND m.role IN ('leader', 'co_leader')
-      )
-    ORDER BY r.requested_at DESC;
-    `;
-    const { rows } = await db.query(query, [req.userId]);
-    res.json(rows);
-
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ pesan: 'Something went wrong in the server' });
-  }
-});
-
-app.get(`${API}/teams/join-notification`, requireLogin, async (req, res) => {
-  try {
-    const query = `
-    SELECT
-      r.id,
-      r.team_id,
-      t.name       AS team_name,
-      r.status,
-      r.decided_at
-    FROM team_join_requests r
-    JOIN teams t ON t.id = r.team_id
-    WHERE r.user_id = $1
-      AND r.status IN ('accepted', 'rejected')
-      AND r.applicant_seen_at IS NULL
-    ORDER BY r.decided_at DESC;
-    `;
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ pesan: 'Something went wrong in the server' });
-  }
-});
-
-app.get(`${API}/teams/inbox-count`, requireLogin, async (req, res) => {
-  try {
-    const query = `
-    SELECT
-      (
-        SELECT count(*)::int
-        FROM team_join_requests r
-        WHERE r.status = 'pending'
-          AND EXISTS (
-            SELECT 1
-            FROM team_members m
-            WHERE m.team_id = r.team_id
-              AND m.member_id = $1
-              AND m.role IN ('leader', 'co_leader')
-          )
-      ) AS pending_requests,
-      (
-        SELECT count(*)::int
-        FROM team_join_requests
-        WHERE user_id = $1
-          AND status IN ('accepted', 'rejected')
-          AND applicant_seen_at IS NULL
-      ) AS unread_outcomes;
-    `;
-    const { rows } = await db.query(query, [req.userId]);
-    const { pending_requests, unread_outcomes } = rows[0];
-
-    res.json({
-      pendingRequests: pending_requests,
-      unreadOutcomes: unread_outcomes,
-      total: pending_requests + unread_outcomes,
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ pesan: 'Something went wrong in the server' });
-  }
-});
 
 
 // POST APIs
 app.post(`${API}/tasks`, requireLogin, async (req, res) => {
-  const { name, due_date, description, team_id } = req.body;
-  const owner_id = req.userId;
+  const { name, due_date, description, team_id, details, assignees } = req.body;
+  const userId = Number(req.userId);
 
   if (!name || !name.trim()) {
     return res.status(400).json({ pesan: 'Name is required' });
   }
 
-  try {
-    const query = `
-    INSERT INTO tasks (name, due, description, owner_id, team_id)
-    VALUES ($1, $2, $3, $4, $5) RETURNING id
-    `;
-    const { rows } = await db.query(query, [name, due_date || null, description || null, owner_id, team_id || null])
-    res.status(201).json(rows[0]); //for location.href(id)
+  const teamId = team_id ? Number(team_id) : null;
+  if (teamId !== null && !Number.isInteger(teamId)) {
+    return res.status(400).json({ pesan: 'Invalid team' });
+  }
 
+  const detailList = (Array.isArray(details) ? details : [])
+    .filter(d => d && typeof d.name === 'string' && d.name.trim());
+
+  const client = await db.connect();
+  try {
+    let role = null;
+    if (teamId !== null) {
+      role = await getTeamRole(client, teamId, userId);
+      if (!role) return res.status(403).json({ pesan: 'You are not a member of this team' });
+    }
+
+    const assign = await resolveAssignees(client, { teamId, role, userId, requested: assignees });
+    if (assign.error) return res.status(400).json({ pesan: assign.error });
+
+    await client.query('BEGIN');
+
+    const { rows } = await client.query(
+      `INSERT INTO tasks (name, due, description, owner_id, team_id)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [name.trim(), due_date || null, description || null, userId, teamId]
+    );
+    const taskId = rows[0].id;
+
+    for (const d of detailList) {
+      await client.query(
+        `INSERT INTO task_details (name, description, task_id) VALUES ($1, $2, $3)`,
+        [d.name.trim(), d.description || null, taskId]
+      );
+    }
+
+    if (teamId !== null) {
+      await saveAssignees(client, { taskId, teamId, role, allowed: assign.allowed, ids: assign.ids });
+    }
+
+    await client.query('COMMIT');
+    res.status(201).json({ id: taskId });
   } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
     console.error(err);
-    res.status(500).json({ pesan: 'Something went wrong in the server'})
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  } finally {
+    client.release();
   }
 });
 
@@ -673,28 +851,159 @@ app.post(`${API}/tasks/details`, requireLogin, async (req, res) => {
     return res.status(400).json({ pesan: 'Name is required' });
   }
   try {
-    const { rowCount } = await db.query(`
-      SELECT 1 FROM tasks t
-      WHERE t.id = $1
-        AND (
-          (t.team_id IS NULL AND t.owner_id = $2)
-          OR EXISTS (
-            SELECT 1 FROM team_members tm
-            WHERE tm.team_id = t.team_id AND tm.member_id = $2
-          )
-        )`, [task_id, req.userId]);
-        
-    if (!rowCount) return res.status(404).json({ pesan: 'Task not found' });
-
-    const query = `
-    INSERT INTO task_details (name, description, task_id) VALUES ($1, $2, $3)
-    `;
-    await db.query(query, [name, description || null, task_id]);
+    if (!(await getTaskAccess(db, task_id, req.userId))) {
+      return res.status(404).json({ pesan: 'Task not found' });
+    }
+    await db.query(
+      `INSERT INTO task_details (name, description, task_id) VALUES ($1, $2, $3)`,
+      [name.trim(), description || null, task_id]
+    );
     res.status(201).json({ ok: true });
-
   } catch (err) {
     console.error(err);
-    res.status(500).json({ pesan: 'Something went wrong in the server'})
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.post(`${API}/teams/join-request`, requireLogin, async (req, res) => {
+  const userId = req.userId;
+  const joinCode = req.body.join_code?.trim();
+
+  if (!joinCode) {
+    return res.status(400).json({ pesan: 'Join code is required' });
+  }
+
+  try {
+    const { rows } = await db.query(
+      `SELECT id, name FROM teams WHERE join_code = $1`,
+      [joinCode]
+    );
+    if (!rows.length) {
+      return res.status(404).json({ pesan: 'This team doesnt exist' });
+    }
+    const team = rows[0];
+
+    const member = await db.query(
+      `SELECT 1 FROM team_members WHERE team_id = $1 AND member_id = $2`,
+      [team.id, userId]
+    );
+    if (member.rowCount) {
+      return res.status(409).json({ pesan: 'You are already in this team' });
+    }
+
+    await db.query(
+      `INSERT INTO team_join_requests (team_id, user_id)
+       VALUES ($1, $2)`,
+      [team.id, userId]
+    );
+
+    res.status(201).json({ ok: true, team_name: team.name });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ pesan: 'You already have a pending request for this team' });
+    }
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.post(`${API}/teams/join-request/:id/decision`, requireLogin, async (req, res) => {
+  const { decision } = req.body;
+  if (!['accept', 'reject'].includes(decision)) {
+    return res.status(400).json({ pesan: 'Invalid decision' });
+  }
+  const status = decision === 'accept' ? 'accepted' : 'rejected';
+
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rows } = await client.query(
+      `
+      UPDATE team_join_requests r
+      SET status = $1, decided_at = now(), decided_by = $2
+      WHERE r.id = $3
+        AND r.status = 'pending'
+        AND EXISTS (
+          SELECT 1 FROM team_members m
+          WHERE m.team_id = r.team_id
+            AND m.member_id = $2
+            AND m.role IN ('owner', 'admin')
+        )
+      RETURNING r.team_id, r.user_id;
+      `,
+      [status, req.userId, req.params.id]
+    );
+
+    if (!rows.length) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ pesan: 'Request not found or already handled' });
+    }
+
+    if (decision === 'accept') {
+      await client.query(
+        `INSERT INTO team_members (team_id, member_id, role, joined_at)
+         VALUES ($1, $2, 'member', now())
+         ON CONFLICT DO NOTHING;`,
+        [rows[0].team_id, rows[0].user_id]
+      );
+    }
+
+    await client.query('COMMIT');
+    res.json({ ok: true });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  } finally {
+    client.release();
+  }
+});
+
+app.post(`${API}/teams/join-notification/seen`, requireLogin, async (req, res) => {
+  try {
+    const { ids } = req.body;
+    if (ids !== undefined && !Array.isArray(ids)) {
+      return res.status(400).json({ pesan: 'ids must be an array' });
+    }
+    await db.query(
+      `
+      UPDATE team_join_requests
+      SET applicant_seen_at = now()
+      WHERE user_id = $1
+        AND status IN ('accepted', 'rejected')
+        AND applicant_seen_at IS NULL
+        AND ($2::int8[] IS NULL OR id = ANY($2::int8[]));
+      `,
+      [req.userId, ids ?? null]
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.post(`${API}/teams/task-notification/seen`, requireLogin, async (req, res) => {
+  try {
+    const { taskIds } = req.body;
+    if (taskIds !== undefined && !Array.isArray(taskIds)) {
+      return res.status(400).json({ pesan: 'taskIds must be an array' });
+    }
+    await db.query(
+      `
+      UPDATE task_assignees
+      SET member_seen_at = now()
+      WHERE user_id = $1
+        AND member_seen_at IS NULL
+        AND ($2::int8[] IS NULL OR task_id = ANY($2::int8[]));
+      `,
+      [req.userId, taskIds ?? null]
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
 
@@ -703,8 +1012,8 @@ app.post(`${API}/tasks/details`, requireLogin, async (req, res) => {
 // PUT APIs
 app.put(`${API}/tasks/:id`, requireLogin, async (req, res) => {
   const taskId = Number(req.params.id);
-  const { name, description, due_date, details } = req.body;
-  const userId = req.userId;                      // use whatever your requireLogin sets
+  const { name, description, due_date, details, assignees } = req.body;
+  const userId = Number(req.userId);
 
   if (!Number.isInteger(taskId)) return res.status(400).json({ pesan: 'Invalid task id' });
   if (!name || !name.trim()) return res.status(400).json({ pesan: 'Name is required' });
@@ -712,35 +1021,29 @@ app.put(`${API}/tasks/:id`, requireLogin, async (req, res) => {
 
   const client = await db.connect();
   try {
-    // access check (same rule as /tasks/details)
-    const { rowCount } = await client.query(`
-      SELECT 1 FROM tasks t
-      WHERE t.id = $1
-        AND (
-          (t.team_id IS NULL AND t.owner_id = $2)
-          OR EXISTS (
-            SELECT 1 FROM team_members tm
-            WHERE tm.team_id = t.team_id AND tm.member_id = $2
-          )
-        )`, [taskId, userId]);
-    if (!rowCount) return res.status(404).json({ pesan: 'Task not found' });
+    const access = await getTaskAccess(client, taskId, userId);
+    if (!access) return res.status(404).json({ pesan: 'Task not found' });
+    const teamId = access.team_id;                
+    let assign = null, role = null;
+    if (teamId !== null && assignees !== undefined) {
+      role = await getTeamRole(client, teamId, userId);
+      assign = await resolveAssignees(client, { teamId, role, userId, requested: assignees });
+      if (assign.error) return res.status(400).json({ pesan: assign.error });
+    }
 
     await client.query('BEGIN');
 
-    // 1) the task itself
     await client.query(
       `UPDATE tasks SET name = $1, description = $2, due = $3 WHERE id = $4`,
       [name.trim(), description || null, due_date || null, taskId]
     );
 
-    // 2) delete details the user removed (anything not in the submitted list)
     const keepIds = detailList.filter(d => d.id).map(d => d.id);
     await client.query(
       `DELETE FROM task_details WHERE task_id = $1 AND id <> ALL($2::bigint[])`,
       [taskId, keepIds]
     );
 
-    // 3) update existing, insert new
     for (const d of detailList) {
       if (!d.name || !d.name.trim()) continue;
       if (d.id) {
@@ -755,6 +1058,10 @@ app.put(`${API}/tasks/:id`, requireLogin, async (req, res) => {
           [d.name.trim(), d.description || null, taskId]
         );
       }
+    }
+
+    if (assign) {
+      await saveAssignees(client, { taskId, teamId, role, allowed: assign.allowed, ids: assign.ids });
     }
 
     await client.query('COMMIT');

@@ -1,0 +1,238 @@
+/* =====================================
+   TASKTRACKER - CHANGE / FORGOT PASSWORD
+   Diselaraskan dengan verify.css
+===================================== */
+
+:root {
+    color-scheme: dark;
+
+    --bg: #111418;
+    --surface: #181c22;
+    --line: #2d343e;
+    --ink: #eef1f5;
+    --mute: #9aa3af;
+    --blue: #5b8cff;
+    --danger-ink: #e5646a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    display: grid;
+    place-items: center;
+
+    min-height: 100svh;
+    margin: 0;
+    padding: 2rem 1.25rem;
+
+    background: var(--bg);
+    color: var(--ink);
+
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main {
+    width: 100%;
+    max-width: 23rem;
+
+    text-align: center;
+    animation: fade-in 0.5s ease both;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    margin-bottom: 3rem;
+
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.key-icon {
+    display: block;
+
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 1rem;
+
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+h1 {
+    margin: 0 0 0.5rem;
+
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+}
+
+p {
+    margin: 0;
+    color: var(--mute);
+}
+
+/* Input email */
+.field {
+    margin: 2rem 0 1rem;
+    text-align: left;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.field input {
+    width: 100%;
+    height: 3.25rem;
+    padding: 0 0.95rem;
+
+    border: 1px solid var(--line);
+    border-radius: 8px;
+
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.95rem;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input::placeholder {
+    color: var(--mute);
+    opacity: 0.7;
+}
+
+.field input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #5b8cff40;
+}
+
+.field input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink);
+}
+
+/* Pesan status / error dari change_script.js */
+#message {
+    min-height: 1.4em;
+    margin-bottom: 0.85rem;
+    font-size: 0.88rem;
+    color: var(--danger-ink);
+}
+
+#message:empty {
+    min-height: 0;
+    margin-bottom: 0.25rem;
+}
+
+/* Tombol kirim kode (identik dengan #verifyBtn di verify.css) */
+#sendBtn {
+    width: 100%;
+    min-height: 3rem;
+
+    border: 0;
+    border-radius: 8px;
+
+    background: var(--blue);
+    color: #0b1020;
+
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+#sendBtn:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+#sendBtn:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+#sendBtn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+#sendBtn:disabled::after {
+    display: inline-block;
+
+    width: 1em;
+    height: 1em;
+    margin-left: 0.6rem;
+
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+
+    content: "";
+    vertical-align: -0.15em;
+    animation: spin 0.7s linear infinite;
+}
+
+/* Link kembali & catatan bawah (identik dengan .resend & .note di verify.css) */
+.back-row {
+    margin-top: 1.25rem;
+    font-size: 0.92rem;
+}
+
+.back-row a {
+    color: var(--blue);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.back-row a:hover {
+    text-decoration: underline;
+}
+
+.note {
+    margin-top: 2rem;
+    padding-top: 1rem;
+
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes spin {
+    to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

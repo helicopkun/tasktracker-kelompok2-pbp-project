@@ -94,6 +94,40 @@ function showCreateView() {
 
 function showJoinView() {
   showOnly(joinView);
+  $('joinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+    const submitBtn = $('btnJoinSubmit');
+    const warning = $('joinWarning');
+    const success = $('joinSuccess');
+    const joinCode = $('joinCode').value.trim();
+
+    warning.hidden = true;
+    success.hidden = true;
+
+    if (!joinCode) {
+      tampilPesan(warning, 'Please enter a join code');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    showLoading();
+
+    try {
+      const data = await apiPost(`${API}/teams/join-request`, { join_code: joinCode });
+
+      tampilPesan(success, `Successfully requested to join ${data.team_name}, please wait until you get accepted`);
+      success.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      form.reset();
+    } catch (err) {
+      tampilPesan(warning, err.message);
+      warning.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } finally {
+      hideLoading();
+      submitBtn.disabled = false;
+    }
+  });
 }
 
 function showEditView(id) {
@@ -143,11 +177,12 @@ function renderDetail(data) {
   $('memberCount').textContent = data.members.length;
   $('memberList').replaceChildren(...data.members.map(createMemberItem));
 
-  const isLeader = data.my_role === 'leader';   // use whatever value your role column stores
+  const isOwner = data.my_role === 'owner';   // use whatever value your role column stores
+  const isAdmin = data.my_role === 'admin';
   const btnEditTeam = $('btnEditTeam');
-  btnEditTeam.hidden   = !isLeader;
-  $('btnDeleteTeam').hidden = !isLeader;
-  $('btnLeaveTeam').hidden  = isLeader;
+  btnEditTeam.hidden   = !isOwner && !isAdmin;
+  $('btnDeleteTeam').hidden = !isOwner;
+  $('btnLeaveTeam').hidden  = isOwner;
 
   btnEditTeam.onclick = () => location.replace(`/team?id=${encodeURIComponent(data.id)}&action=edit`);
 

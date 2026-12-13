@@ -28,10 +28,25 @@
                         aria-label="Close sidebar" title="Close sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button> -->
             </div>
 
-            <span class="sidebar-section">Menu</span>
-            <a class="sidebar-link" href="/home" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/></svg><span class="sidebar-label">Home</span></a>
-            <a class="sidebar-link active" href="/task" aria-current="page">Tasks</a>
-            <a class="sidebar-link" href="/team" aria-current="page">Teams</a>
+            <span class="sidebar-section">Workspace</span>
+            <a class="sidebar-link" href="/home" title="Home">
+                <i data-lucide="home" aria-hidden="true"></i>
+                <span class="sidebar-label">Home</span>
+            </a>
+            <a class="sidebar-link active" href="/task" aria-current="page" title="Tasks">
+                <i data-lucide="check-square" aria-hidden="true"></i>
+                <span class="sidebar-label">Tasks</span>
+            </a>
+            <a class="sidebar-link" href="/team" title="Teams">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <span class="sidebar-label">Teams</span>
+            </a>
+            
+            <span class="sidebar-section">Account</span>
+            <a class="sidebar-link" href="/profile">
+                <i data-lucide="user-circle" aria-hidden="true"></i>
+                <span class="sidebar-label">Profile</span>
+            </a>
 
             <div class="sidebar-section-row">
                 <span class="sidebar-section">Your Team</span>
@@ -75,14 +90,98 @@
                         <i data-lucide="sun"></i>
                     </button>
 
-                    <!-- Team join request -->
-                    <div id="inbox">inbox</div>
+                    <div class="inbox-wrapper">
+                        <button id="inbox" class="btn btn-quiet" type="button" aria-haspopup="true" aria-expanded="false">
+                            Inbox <span id="inbox-badge" class="inbox-badge" hidden>0</span>
+                        </button>
+
+                        <div id="inbox-dropdown" class="inbox-dropdown" hidden>
+                            <div class="inbox-header">
+                                <h4>Notifications</h4>
+                                <button id="inbox-mark-all" class="btn btn-ghost inbox-mark-read" type="button">Mark all read</button>
+                            </div>
+
+                            <!-- Real items get rendered here by inbox.js -->
+                            <div id="inbox-list" class="inbox-list" aria-live="polite"></div>
+
+                            <!-- Loading skeleton (shown while fetching) -->
+                            <div id="inbox-skeleton" class="inbox-skeleton" hidden>
+                                <div class="inbox-item inbox-item-skeleton">
+                                    <div class="skeleton-line skeleton-line-long"></div>
+                                    <div class="skeleton-line skeleton-line-short"></div>
+                                </div>
+                                <div class="inbox-item inbox-item-skeleton">
+                                    <div class="skeleton-line skeleton-line-long"></div>
+                                    <div class="skeleton-line skeleton-line-short"></div>
+                                </div>
+                                <div class="inbox-item inbox-item-skeleton">
+                                    <div class="skeleton-line skeleton-line-long"></div>
+                                    <div class="skeleton-line skeleton-line-short"></div>
+                                </div>
+                            </div>
+
+                            <!-- Empty state -->
+                            <div id="inbox-empty" class="inbox-empty" hidden>No new notifications</div>
+
+                            <!-- Error state -->
+                            <div id="inbox-error" class="inbox-error" hidden>
+                                <span>Couldn't load notifications.</span>
+                                <button id="inbox-retry" class="btn btn-ghost" type="button">Retry</button>
+                            </div>
+                        </div>
+
+                        <!-- ===== Item templates (inert, cloned by inbox.js) ===== -->
+
+                        <!-- 1. Owner/admin side: someone wants to join -->
+                        <template id="tpl-join_request">
+                            <div class="inbox-item is-unread">
+                                <div class="inbox-item-text">
+                                    <strong data-slot="user"></strong> wants to join <strong data-slot="team"></strong>
+                                    <span class="inbox-time" data-slot="time"></span>
+                                </div>
+                                <div class="inbox-actions">
+                                    <button class="btn btn-primary" type="button" data-action="accept">Accept</button>
+                                    <button class="btn btn-delete" type="button" data-action="reject">Decline</button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- 2. Applicant side: outcome of my request -->
+                        <template id="tpl-join_outcome">
+                            <div class="inbox-item is-unread">
+                                <div class="inbox-item-text">
+                                    Your request to join <strong data-slot="team"></strong> was <strong data-slot="status"></strong>
+                                    <span class="inbox-time" data-slot="time"></span>
+                                </div>
+                                <div class="inbox-actions">
+                                    <button class="btn btn-delete" type="button" data-action="mark-read">Mark as read</button>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- 3. Member side: I was assigned to a task -->
+                        <template id="tpl-task_assigned">
+                            <div class="inbox-item is-unread">
+                                <div class="inbox-item-text">
+                                    You were assigned to <strong data-slot="task"></strong> in <strong data-slot="team"></strong>
+                                    <span class="inbox-time" data-slot="time"></span>
+                                </div>
+                                <div class="inbox-actions">
+                                    <button class="btn btn-delete" type="button" data-action="mark-read">Mark as read</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
 
                     
-                    <span class="nav-user">
-                        <span class="d-none d-sm-inline">Hi, </span><span id="username">...</span>
-                    </span>
-                    <button class="btn btn-quiet" id="btnLogout" type="button">Logout</button>
+                    <a href="/profile" class="nav-user" title="Open profile" aria-label="Open profile">
+                        <span class="nav-user-text">
+                            <span class="d-none d-sm-inline">Hi, </span><span id="username">...</span>
+                        </span>
+                        <span class="nav-user-avatar" id="navAvatar" aria-hidden="true">
+                            <i class="bi bi-person-fill"></i>
+                        </span>
+                    </a>
                 </div>
             </header>
 
@@ -394,8 +493,18 @@
                                 <input type="datetime-local" class="form-control" id="editDue" name="due_date">
                             </div>
 
+                            <div class="task-assignee-box mb-4" id="editAssigneeGroup" hidden>
+                                <div class="task-assignee-head">
+                                    <label class="form-label">
+                                        Assign To <span class="form-optional">(optional)</span>
+                                    </label>
+                                    <span class="task-details-hint">Leave unchecked to assign everyone</span>
+                                </div>
+                                <div id="editAssignees" class="assignee-grid"></div>
+                            </div>
+
                             <div class="mb-3">
-                                <label class="form-label">Details</label>
+                                <label class="form-label">Sub-tasks</label>
                                 <div id="editDetails" class="detail-list"></div>
                             </div>
 
