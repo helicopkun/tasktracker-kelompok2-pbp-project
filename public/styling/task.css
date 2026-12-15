@@ -164,6 +164,9 @@ select.locked,
   flex-direction: column;
   gap: 0.65rem;
   margin: 0;
+
+  max-height: 40vh;
+  overflow-y: auto;
 }
 
 .detail-todo-item {
