@@ -60,7 +60,7 @@ function renderDetail(data) {
   const total = Number(data.total ?? details.length);
   const done = Number(data.done ?? details.filter(d => d.done).length);
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-  const isFinished = Boolean(data.finished) || (total > 0 && done >= total);
+  const isFinished = Boolean(data.finished);
 
   // Name & status
   const nameEl = $('detailName');
@@ -163,40 +163,42 @@ async function showDetailView(id) {
   });
   try {
     const data = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
+    if (data.team_id) $('btnCopyLink').hidden = false;
+    else  $('btnCopyLink').hidden = true;
     renderDetail(data);
-
+    
     const markDone = $('markDone');
     markDone.checked = data.finished;
 
     const form = $('checklistForm');
 
-    form.onsubmit = async (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const changes = [...form.querySelectorAll('input[name="tasks"]')]
+      const changes = [...form.querySelectorAll('input[name="done"]')]
         .filter(cb => String(cb.checked) !== cb.dataset.original)
         .map(cb => ({ id: Number(cb.value), done: cb.checked }));
 
       try {
         showLoading();
         const requests = [
-          apiPost(`${API}/tasks/${encodeURIComponent(id)}/done`, { finished: markDone.checked }),
+          apiPost(`${API}/tasks/${encodeURIComponent(id)}/finished`, { finished: markDone.checked }),
         ];
         if (changes.length) {
-          requests.push(apiPost(`${API}/tasks/${encodeURIComponent(id)}/submit`, changes));
+          requests.push(apiPost(`${API}/tasks/${encodeURIComponent(id)}/subtask`, { changes }));
         }
 
         await Promise.all(requests);
 
-        form.querySelectorAll('input[name="tasks"]').forEach(cb => {
-          cb.dataset.original = String(cb.checked);
-        });
       } catch (err) {
         handleError(err);
       } finally {
+        const updatedData = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
+        markDone.checked = updatedData.finished;
+        renderDetail(updatedData);
         hideLoading();
       }
-    };
+    });
 
     const editBtn = $('btnEditDetail');
     editBtn.hidden = !data.can_manage;   // only owner / leader / co-leader
@@ -209,6 +211,7 @@ async function showDetailView(id) {
     hideLoading();
   }
 }
+
 
 $('btnCopyLink').addEventListener('click', async () => {
   await navigator.clipboard.writeText(location.href);
@@ -223,6 +226,7 @@ $('btnCopyLink').addEventListener('click', async () => {
 async function showListView() {
   showOnly(listView);
   loadTasksCard();
+  loadCalendarTasks();
 }
 
 
@@ -317,6 +321,7 @@ function showEditError(message) {
 async function showEditView(id) {
   editingId = id;
   $('editCancel').href = `/task?id=${encodeURIComponent(id)}`;
+  $('btnEditCancel').href = `/task?id=${encodeURIComponent(id)}`;
   $('editWarning').hidden = true;
   $('btnEditSubmit').disabled = false;
   showLoading();
@@ -541,9 +546,11 @@ function createAssigneePicker(group, grid) {
         ? 'Pick "Everyone" to let anyone finish it'
         : 'Pick who is responsible for this task';
     }
-
-    const selected = new Set(selectedIds === null ? [t.my_id] : selectedIds.map(Number));
-
+    const selected = new Set(
+      selectedIds === null
+        ? [t.my_id]
+        : selectedIds.map(a => Number(typeof a === 'object' ? a.id : a))
+    );
     if (isOwner) grid.appendChild(createEveryoneChip(selected.size === 0));
     for (const a of t.assignees) {
       grid.appendChild(createAssigneeRow(a, selected.has(a.member_id), t.my_id));
@@ -591,3 +598,391 @@ function createAssigneePicker(group, grid) {
 
   return { render, getValue };
 }
+
+/* =========================================================
+   TASK CALENDAR
+   Tidak mengganti fungsi modal atau taskcard_script.js.
+========================================================= */
+
+const calendarGrid = $('calendarGrid');
+const calendarMonth = $('calendarMonth');
+const calendarTaskPanel = $('calendarTaskPanel');
+const calendarSelectedDate = $('calendarSelectedDate');
+const calendarTaskList = $('calendarTaskList');
+
+let calendarDate = new Date();
+let calendarTasks = [];
+let selectedCalendarDate = null;
+
+
+/* ---------- DATE HELPERS ---------- */
+
+function calendarDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}
+
+function getCalendarTaskDate(task) {
+  if (!task.due) return null;
+
+  const date = new Date(task.due);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  return calendarDateKey(date);
+}
+
+function calendarTaskStatus(task) {
+  const total = Number(task.total || 0);
+  const done = Number(task.done || 0);
+
+  if (task.finished) {
+    return 'completed';
+  }
+
+  if (task.due && new Date(task.due).getTime() < Date.now()) {
+    return 'overdue';
+  }
+
+  return 'in-progress';
+}
+
+function calendarStatusLabel(status) {
+  const labels = {
+    completed: 'Completed',
+    overdue: 'Overdue',
+    'in-progress': 'In Progress'
+  };
+
+  return labels[status] || 'In Progress';
+}
+
+
+/* ---------- LOAD TASK DATA ---------- */
+
+async function loadCalendarTasks() {
+  try {
+    const filterButton = $('filterBtn');
+    const mode = filterButton?.dataset.mode || 'all';
+
+    const data = await apiGet(
+      `${API}/tasks?scope=${encodeURIComponent(mode)}`
+    );
+
+    if (!Array.isArray(data)) {
+      throw new Error('Invalid task data received from server.');
+    }
+
+    calendarTasks = data.filter(task => {
+      return getCalendarTaskDate(task) !== null;
+    });
+
+    renderCalendarGrid();
+
+    // Jika sebelumnya ada tanggal yang dipilih,
+    // perbarui daftar tugasnya.
+    if (selectedCalendarDate) {
+      renderCalendarTaskList(selectedCalendarDate);
+    }
+
+  } catch (error) {
+    console.error('Calendar error:', error);
+
+    if (error.status === 401) {
+      window.location.href = loginUrl();
+      return;
+    }
+
+    calendarTaskList.replaceChildren();
+
+    const message = makeEl(
+      'p',
+      'calendar-empty',
+      error.message || 'Failed to load tasks.'
+    );
+
+    calendarTaskList.append(message);
+    calendarTaskPanel.hidden = false;
+  }
+}
+
+
+/* ---------- RENDER CALENDAR ---------- */
+
+function renderCalendarGrid() {
+  if (!calendarGrid) return;
+
+  calendarGrid.replaceChildren();
+
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  calendarMonth.textContent = calendarDate.toLocaleDateString(
+    'en-US',
+    {
+      month: 'long',
+      year: 'numeric'
+    }
+  );
+
+  const firstDay = new Date(year, month, 1);
+
+  // Mengubah hari Minggu sebagai posisi terakhir.
+  const startOffset = (firstDay.getDay() + 6) % 7;
+
+  const daysInMonth = new Date(
+    year,
+    month + 1,
+    0
+  ).getDate();
+
+  const totalCells = Math.ceil(
+    (startOffset + daysInMonth) / 7
+  ) * 7;
+
+  const todayKey = calendarDateKey(new Date());
+
+  for (let i = 0; i < totalCells; i++) {
+
+    const dayNumber = i - startOffset + 1;
+
+    // Sel kosong sebelum dan sesudah tanggal bulan ini.
+    if (dayNumber < 1 || dayNumber > daysInMonth) {
+      const emptyCell = makeEl('div', 'calendar-day is-empty');
+      emptyCell.setAttribute('aria-hidden', 'true');
+      calendarGrid.append(emptyCell);
+      continue;
+    }
+
+    const currentDate = new Date(year, month, dayNumber);
+    const dateKey = calendarDateKey(currentDate);
+
+    const dayTasks = calendarTasks.filter(task => {
+      return getCalendarTaskDate(task) === dateKey;
+    });
+
+    const dayButton = makeEl('button', 'calendar-day');
+    dayButton.type = 'button';
+    dayButton.dataset.dateKey = dateKey;
+
+    dayButton.setAttribute(
+      'aria-label',
+      currentDate.toLocaleDateString('en-US', {
+        dateStyle: 'full'
+      })
+    );
+
+    if (dateKey === todayKey) {
+      dayButton.classList.add('is-today');
+    }
+
+    if (dateKey === selectedCalendarDate) {
+      dayButton.classList.add('is-selected');
+    }
+
+    const number = makeEl(
+      'span',
+      'calendar-day-number',
+      String(dayNumber)
+    );
+
+    dayButton.append(number);
+
+    // Indikator tugas.
+    if (dayTasks.length > 0) {
+      const indicators = makeEl('div', 'calendar-day-indicators');
+
+      dayTasks.slice(0, 3).forEach(task => {
+        const status = calendarTaskStatus(task);
+
+        const dot = makeEl(
+          'span',
+          `calendar-dot ${status}`
+        );
+
+        dot.setAttribute('aria-hidden', 'true');
+
+        indicators.append(dot);
+      });
+
+      dayButton.append(indicators);
+
+      if (dayTasks.length > 3) {
+        const more = makeEl(
+          'span',
+          'calendar-more',
+          `+${dayTasks.length - 3}`
+        );
+
+        dayButton.append(more);
+      }
+    }
+
+    dayButton.addEventListener('click', () => {
+      selectedCalendarDate = dateKey;
+
+      renderCalendarGrid();
+      renderCalendarTaskList(dateKey);
+    });
+
+    calendarGrid.append(dayButton);
+  }
+}
+
+
+/* ---------- RENDER TASKS ON SELECTED DATE ---------- */
+
+function renderCalendarTaskList(dateKey) {
+  calendarTaskList.replaceChildren();
+
+  const selectedDate = new Date(`${dateKey}T00:00:00`);
+
+  calendarSelectedDate.textContent =
+    selectedDate.toLocaleDateString('en-US', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+
+  const tasks = calendarTasks.filter(task => {
+    return getCalendarTaskDate(task) === dateKey;
+  });
+
+  calendarTaskPanel.hidden = false;
+
+  if (tasks.length === 0) {
+    const empty = makeEl(
+      'div',
+      'calendar-empty',
+      'No tasks scheduled for this date.'
+    );
+
+    calendarTaskList.append(empty);
+    return;
+  }
+
+  tasks.sort((a, b) => {
+    return new Date(a.due) - new Date(b.due);
+  });
+
+  tasks.forEach(task => {
+    const status = calendarTaskStatus(task);
+
+    const row = makeEl('article', 'calendar-task-item');
+
+    const content = makeEl('div', 'calendar-task-content');
+
+    const title = makeEl(
+      'h4',
+      'calendar-task-title',
+      task.name || 'Untitled Task'
+    );
+
+    const dueDate = new Date(task.due);
+
+    const time = makeEl(
+      'p',
+      'calendar-task-time',
+      dueDate.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    );
+
+    const statusBadge = makeEl(
+      'span',
+      `calendar-status-badge ${status}`,
+      calendarStatusLabel(status)
+    );
+
+    content.append(title, time);
+
+    const actions = makeEl('div', 'calendar-task-actions');
+
+    // Memakai modal lama yang sudah ada.
+    const detailButton = makeEl(
+      'button',
+      'calendar-task-open',
+      'Overview'
+    );
+
+    detailButton.type = 'button';
+    detailButton.dataset.bsToggle = 'modal';
+    detailButton.dataset.bsTarget = '#taskModal';
+    detailButton.dataset.taskId = String(task.id);
+
+    detailButton.setAttribute(
+      'aria-label',
+      `View details for ${task.name || 'task'}`
+    );
+
+    actions.append(statusBadge, detailButton);
+
+    row.append(content, actions);
+
+    calendarTaskList.append(row);
+  });
+
+  // Aktifkan ikon Bootstrap/Lucide bila diperlukan.
+  if (window.lucide) {
+    window.lucide.createIcons({
+      root: calendarTaskList
+    });
+  }
+}
+
+
+/* ---------- CALENDAR NAVIGATION ---------- */
+
+$('calendarPrev').addEventListener('click', () => {
+  calendarDate.setMonth(calendarDate.getMonth() - 1);
+
+  selectedCalendarDate = null;
+  calendarTaskPanel.hidden = true;
+
+  renderCalendarGrid();
+});
+
+$('calendarNext').addEventListener('click', () => {
+  calendarDate.setMonth(calendarDate.getMonth() + 1);
+
+  selectedCalendarDate = null;
+  calendarTaskPanel.hidden = true;
+
+  renderCalendarGrid();
+});
+
+$('calendarToday').addEventListener('click', () => {
+  calendarDate = new Date();
+
+  const todayKey = calendarDateKey(calendarDate);
+
+  selectedCalendarDate = todayKey;
+
+  renderCalendarGrid();
+  renderCalendarTaskList(todayKey);
+});
+
+$('calendarClose').addEventListener('click', () => {
+  calendarTaskPanel.hidden = true;
+  selectedCalendarDate = null;
+
+  renderCalendarGrid();
+});
+
+
+/* ---------- FILTER INTEGRATION ---------- */
+
+// taskcard_script.js mendaftarkan listener filter lebih dahulu.
+// Listener ini membaca mode terbaru setelah tombol filter diklik.
+
+$('filterBtn').addEventListener('click', () => {
+  loadCalendarTasks();
+});
+
+// Gambar kalender awal.
+renderCalendarGrid();

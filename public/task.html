@@ -141,7 +141,7 @@
                                 </div>
                                 <div class="inbox-actions">
                                     <button class="btn btn-primary" type="button" data-action="accept">Accept</button>
-                                    <button class="btn btn-delete" type="button" data-action="reject">Decline</button>
+                                    <button class="btn btn-delete" type="button" data-action="decline">Decline</button>
                                 </div>
                             </div>
                         </template>
@@ -190,6 +190,7 @@
                 <div id="pageWarning" class="alert alert-warning" role="alert" hidden></div>
                 <div id="pageContent">
                     <!-- LIST VIEW: shown when there is no ?id= -->
+                     <!-- dari sini -->
                     <section id="listView" class="task-section" hidden>
 
                         <div class="list-actions">
@@ -201,49 +202,70 @@
                             <!-- <button type="button" onclick="history.back()" class="btn btn-outline-light">&larr; Back</button> -->
                         </div>
 
-                        <div class="section-head">
-                            <button class="btn btn-quiet" id="filterBtn" type="button">All</button>
-                        </div>
-                        <div class="task-container" id="taskContainer">
-                            <div class="task-card card-surface skeleton-card" aria-hidden="true">
-                                <p class="task-name skeleton skeleton-text w-60"></p>
-                                <p class="task-owner skeleton skeleton-text w-40"></p>
-                                <p class="task-due skeleton skeleton-text w-50"></p>
-                                <p class="task-percentage skeleton skeleton-text w-20"></p>
-                                <div class="progress" style="height: 6px">
-                                    <div class="progress-bar skeleton" style="width: 100%"></div>
-                                </div>
-                            </div>
-                            <div class="task-card card-surface skeleton-card" aria-hidden="true">
-                                <p class="task-name skeleton skeleton-text w-60"></p>
-                                <p class="task-owner skeleton skeleton-text w-40"></p>
-                                <p class="task-due skeleton skeleton-text w-50"></p>
-                                <p class="task-percentage skeleton skeleton-text w-20"></p>
-                                <div class="progress" style="height: 6px">
-                                    <div class="progress-bar skeleton" style="width: 100%"></div>
-                                </div>
-                            </div>
-                            <div class="task-card card-surface skeleton-card" aria-hidden="true">
-                                <p class="task-name skeleton skeleton-text w-60"></p>
-                                <p class="task-owner skeleton skeleton-text w-40"></p>
-                                <p class="task-due skeleton skeleton-text w-50"></p>
-                                <p class="task-percentage skeleton skeleton-text w-20"></p>
-                                <div class="progress" style="height: 6px">
-                                    <div class="progress-bar skeleton" style="width: 100%"></div>
-                                </div>
-                            </div>
-                            <div class="task-card card-surface skeleton-card" aria-hidden="true">
-                                <p class="task-name skeleton skeleton-text w-60"></p>
-                                <p class="task-owner skeleton skeleton-text w-40"></p>
-                                <p class="task-due skeleton skeleton-text w-50"></p>
-                                <p class="task-percentage skeleton skeleton-text w-20"></p>
-                                <div class="progress" style="height: 6px">
-                                    <div class="progress-bar skeleton" style="width: 100%"></div>
-                                </div>
-                            </div>
-                        </div>
+                        
+<div class="section-head">
+    <button class="btn btn-quiet" id="filterBtn" type="button">All</button>
+</div>
 
-                        <p id="pesanTask"></p>
+<!-- CALENDAR VIEW -->
+<section class="task-calendar" id="taskCalendar" aria-label="Task Calendar">
+
+    <div class="calendar-header">
+        <div class="calendar-heading">
+            <p class="calendar-eyebrow">YOUR SCHEDULE</p>
+            <h2 id="calendarMonth">December 2026</h2>
+        </div>
+
+        <div class="calendar-controls">
+            <button type="button" class="calendar-today-btn" id="calendarToday">
+                Today
+            </button>
+
+            <button type="button" class="calendar-nav-btn" id="calendarPrev" aria-label="Previous month">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <button type="button" class="calendar-nav-btn" id="calendarNext" aria-label="Next month">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="calendar-weekdays" aria-hidden="true">
+        <div>Mon</div>
+        <div>Tue</div>
+        <div>Wed</div>
+        <div>Thu</div>
+        <div>Fri</div>
+        <div>Sat</div>
+        <div>Sun</div>
+    </div>
+
+    <div class="calendar-grid" id="calendarGrid"></div>
+
+</section>
+
+<!-- TASKS ON SELECTED DATE -->
+<section class="calendar-task-panel" id="calendarTaskPanel" hidden>
+
+    <div class="calendar-panel-header">
+        <div>
+            <p class="calendar-eyebrow">DAILY SCHEDULE</p>
+            <h3 id="calendarSelectedDate">Tasks</h3>
+        </div>
+
+        <button type="button" class="calendar-close-btn" id="calendarClose" aria-label="Close task list">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div class="calendar-task-list" id="calendarTaskList"></div>
+
+</section>
+
+<div class="task-container" id="taskContainer" hidden></div>
+<p id="pesanTask" hidden></p>
+
                         
                         <!-- Modal Task Detail -->
                         <div class="modal fade task-modal" id="taskModal" tabindex="-1" aria-labelledby="taskName" aria-hidden="true">
@@ -318,7 +340,7 @@
                             </a>
 
                             <div class="d-flex align-items-center gap-2">
-                                <button type="button" class="btn btn-quiet btn-task-action" id="btnCopyLink">
+                                <button type="button" class="btn btn-quiet btn-task-action" id="btnCopyLink" hidden>
                                     <i data-lucide="link" aria-hidden="true"></i>
                                     <span>Copy link</span>
                                 </button>
@@ -373,7 +395,7 @@
                                     <ul id="detailBody" class="detail-todo-list list-unstyled"></ul>
                                     
                                     <label>
-                                        <input type="checkbox" id="markDone" name="done"> Mark as done
+                                        <input type="checkbox" id="markDone"> Mark as done
                                     </label>
                                     <button class="btn btn-task-action">Save changes</button>
                                 </form>
@@ -476,44 +498,115 @@
                         </div>
                     </section>
 
-                    <section id="editView" class="task-section" hidden>
-                        <a id="editCancel" href="/task" class="btn btn-outline-light mb-3">&larr; Cancel</a>
-                        <h1>Edit task</h1>
+                    
+<section id="editView" class="task-section" hidden>
 
-                        <div id="editWarning" class="alert alert-warning" role="alert" hidden></div>
+    <div class="detail-actions">
+        <a id="editCancel" href="/task" class="btn btn-quiet btn-task-action">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span>Back to Tasks</span>
+        </a>
+    </div>
 
-                        <form id="editForm" novalidate>
-                            <div class="mb-3">
-                                <label for="editName" class="form-label">Name</label>
-                                <input type="text" class="form-control" id="editName" name="name" maxlength="100" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="editDescription" class="form-label">Description <span class="text-muted">(optional)</span></label>
-                                <textarea class="form-control" id="editDescription" name="description" rows="2"></textarea>
-                            </div>
-                            <div class="mb-3">
-                                <label for="editDue" class="form-label">Due date &amp; time <span class="text-muted">(optional)</span></label>
-                                <input type="datetime-local" class="form-control" id="editDue" name="due_date">
-                            </div>
+    <div id="editWarning" class="alert alert-warning" role="alert" hidden></div>
 
-                            <div class="task-assignee-box mb-4" id="editAssigneeGroup" hidden>
-                                <div class="task-assignee-head">
-                                    <label class="form-label">
-                                        Assign To <span class="form-optional">(optional)</span>
-                                    </label>
-                                    <span class="task-details-hint">Leave unchecked to assign everyone</span>
-                                </div>
-                                <div id="editAssignees" class="assignee-grid"></div>
-                            </div>
+    <form id="editForm" class="card-surface detail-card edit-task-card" novalidate>
 
-                            <div class="mb-3">
-                                <label class="form-label">Sub-tasks</label>
-                                <div id="editDetails" class="detail-list"></div>
-                            </div>
+        <!-- HEADER -->
+        <div class="detail-header edit-task-header">
+            <div class="edit-field">
+                <label for="editName" class="detail-meta-label">
+                    Task Name
+                </label>
+                <input
+                    type="text"
+                    class="form-control edit-detail-input edit-title-input"
+                    id="editName"
+                    name="name"
+                    maxlength="100"
+                    required
+                >
+            </div>
 
-                            <button type="submit" class="btn btn-primary" id="btnEditSubmit">Save changes</button>
-                        </form>
-                    </section>
+            <div class="edit-field edit-description-field">
+                <label for="editDescription" class="detail-meta-label">
+                    Description
+                    <span class="form-optional">(optional)</span>
+                </label>
+                <textarea
+                    class="form-control edit-detail-input edit-description-input"
+                    id="editDescription"
+                    name="description"
+                    rows="3"
+                ></textarea>
+            </div>
+        </div>
+
+        <!-- TASK INFORMATION -->
+        <div class="detail-meta-grid edit-meta-grid">
+
+            <div class="detail-meta-item edit-meta-item">
+                <label for="editDue" class="detail-meta-label">
+                    <i data-lucide="calendar" aria-hidden="true"></i>
+                    Due Date
+                </label>
+                <input
+                    type="datetime-local"
+                    class="form-control edit-detail-input"
+                    id="editDue"
+                    name="due_date"
+                >
+            </div>
+
+        </div>
+
+        <!-- ASSIGNEES -->
+        <div class="edit-assignee-section">
+            <div class="task-assignee-box" id="editAssigneeGroup" hidden>
+                <div class="task-assignee-head">
+                    <label class="form-label">
+                        Assign To
+                        <span class="form-optional">(optional)</span>
+                    </label>
+                    <span class="task-details-hint">
+                        Leave unchecked to assign everyone
+                    </span>
+                </div>
+
+                <div id="editAssignees" class="assignee-grid"></div>
+            </div>
+        </div>
+
+        <!-- CHECKLIST -->
+        <div class="detail-checklist-section edit-checklist-section">
+            <div class="detail-checklist-head">
+                <span class="detail-checklist-title">Checklist Sub-tasks</span>
+                <span class="task-details-hint">
+                    Edit your checklist items below
+                </span>
+            </div>
+
+            <div id="editDetails" class="detail-list edit-detail-list"></div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="task-form-footer edit-task-footer">
+            <a href="/task" class="btn btn-quiet" id="btnEditCancel">
+                Cancel
+            </a>
+
+            <button
+                type="submit"
+                class="btn btn-accent btn-task-action"
+                id="btnEditSubmit"
+            >
+                <i data-lucide="save" aria-hidden="true"></i>
+                <span>Save Changes</span>
+            </button>
+        </div>
+
+    </form>
+</section>
                     <div class="modal fade" id="teamModal" tabindex="-1" aria-labelledby="teamModalTitle" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">

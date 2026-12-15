@@ -577,3 +577,719 @@ select.locked,
     text-align: center;
   }
 }
+
+/* kalender */
+
+/* =========================================================
+   TASK CALENDAR
+========================================================= */
+
+#taskContainer[hidden],
+#pesanTask {
+    display: none !important;
+}
+
+.task-calendar {
+    width: 100%;
+    padding: 1.5rem;
+    margin-top: 0.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.calendar-heading h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.45rem;
+    font-weight: 700;
+}
+
+.calendar-eyebrow {
+    margin: 0 0 0.35rem;
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.calendar-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.calendar-today-btn,
+.calendar-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.calendar-today-btn {
+    padding: 0 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.calendar-nav-btn {
+    width: 38px;
+    font-size: 0.9rem;
+}
+
+.calendar-today-btn:hover,
+.calendar-nav-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar-weekdays {
+    margin-bottom: 0.6rem;
+}
+
+.calendar-weekdays div {
+    padding: 0.6rem 0.2rem;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.calendar-grid {
+    gap: 5px;
+}
+
+.calendar-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 76px;
+    padding: 0.65rem 0.2rem 0.4rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.calendar-day:hover:not(.is-empty) {
+    border-color: var(--accent-primary);
+    background: var(--bg-sidebar);
+}
+
+.calendar-day.is-empty {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.calendar-day-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.calendar-day.is-today .calendar-day-number {
+    background: var(--accent-primary);
+    color: white;
+    font-weight: 700;
+}
+
+.calendar-day.is-selected {
+    border-color: var(--accent-primary);
+    background: var(--bg-sidebar);
+}
+
+.calendar-day.is-selected .calendar-day-number {
+    color: var(--accent-primary);
+    font-weight: 800;
+}
+
+.calendar-day.is-selected.is-today .calendar-day-number {
+    color: white;
+}
+
+.calendar-day-indicators {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 8px;
+    margin-top: 0.4rem;
+}
+
+.calendar-dot {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.calendar-dot.completed {
+    background: #22c55e;
+}
+
+.calendar-dot.overdue {
+    background: #ef4444;
+}
+
+.calendar-dot.in-progress {
+    background: #3b82f6;
+}
+
+.calendar-more {
+    margin-top: 2px;
+    color: var(--text-secondary);
+    font-size: 0.65rem;
+}
+
+
+/* ---------- SELECTED DATE TASK PANEL ---------- */
+
+.calendar-task-panel {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+}
+
+.calendar-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+}
+
+.calendar-panel-header h3 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.calendar-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-main);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.calendar-close-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-primary);
+}
+
+.calendar-task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.calendar-task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-main);
+}
+
+.calendar-task-content {
+    min-width: 0;
+}
+
+.calendar-task-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.calendar-task-time {
+    margin: 0.35rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.calendar-task-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.calendar-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.calendar-status-badge.completed {
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+}
+
+.calendar-status-badge.overdue {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+}
+
+.calendar-status-badge.in-progress {
+    background: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
+}
+
+.calendar-task-open {
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.calendar-task-open:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.calendar-empty {
+    padding: 1.5rem 1rem;
+    margin: 0;
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    text-align: center;
+}
+
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 640px) {
+    .task-calendar {
+        padding: 1rem 0.65rem;
+    }
+
+    .calendar-header {
+        align-items: flex-start;
+    }
+
+    .calendar-heading h2 {
+        font-size: 1.1rem;
+    }
+
+    .calendar-today-btn {
+        min-height: 34px;
+        padding: 0 0.6rem;
+        font-size: 0.75rem;
+    }
+
+    .calendar-nav-btn {
+        width: 34px;
+        min-height: 34px;
+    }
+
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .calendar-day {
+        min-height: 61px;
+        padding-top: 0.4rem;
+        border-radius: 7px;
+    }
+
+    .calendar-day-number {
+        width: 25px;
+        height: 25px;
+        font-size: 0.78rem;
+    }
+
+    .calendar-weekdays div {
+        font-size: 0.68rem;
+    }
+
+    .calendar-task-panel {
+        padding: 1rem 0.75rem;
+    }
+
+    .calendar-task-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .calendar-task-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 380px) {
+    .calendar-header {
+        flex-direction: column;
+    }
+
+    .calendar-controls {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .calendar-day {
+        min-height: 53px;
+    }
+
+    .calendar-day-indicators {
+        gap: 3px;
+    }
+
+    .calendar-dot {
+        width: 5px;
+        height: 5px;
+    }
+}
+
+/* edit task */
+
+.edit-task-card {
+    max-width: 880px;
+}
+
+.edit-task-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.edit-field .detail-meta-label {
+    margin-bottom: 0;
+}
+
+.edit-detail-input {
+    width: 100%;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 0.75rem 0.9rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.edit-detail-input:focus {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px color-mix(
+        in srgb,
+        var(--accent-primary) 13%,
+        transparent
+    );
+}
+
+.edit-title-input {
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 0.7rem 0.9rem;
+}
+
+.edit-description-input {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+.edit-meta-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.edit-meta-item {
+    gap: 0.65rem;
+}
+
+.edit-meta-item .edit-detail-input {
+    padding: 0.6rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.edit-assignee-section {
+    padding-top: 1.2rem;
+}
+
+.edit-assignee-section .task-assignee-box {
+    margin-bottom: 0;
+}
+
+.edit-checklist-section {
+    margin-top: 0.5rem;
+}
+
+.edit-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+
+    max-height: 40vh;
+    overflow-y: auto;
+}
+
+.edit-detail-list .detail-row {
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--bg-main);
+}
+
+.edit-detail-list .detail-row .form-control {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.edit-task-footer {
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 640px) {
+    .edit-task-card {
+        padding: 1.15rem;
+    }
+
+    .edit-meta-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .edit-title-input {
+        font-size: 1.05rem;
+    }
+
+    .edit-task-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .edit-task-footer .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* card */
+#taskContainer.task-grouped-view:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 100%;
+}
+
+/* Setiap kategori */
+.task-grouped-view .task-status-section {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Header kategori */
+.task-grouped-view .task-status-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.task-grouped-view .task-status-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.task-grouped-view .task-status-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.task-grouped-view .task-status-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 25px;
+    height: 25px;
+    padding: 0 0.45rem;
+    border-radius: 20px;
+    background: var(--bg-sidebar);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.task-grouped-view .task-status-description {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* OVERDUE - GRID */
+.task-grouped-view .overdue-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.task-grouped-view .task-status-overdue .task-card {
+    border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.task-grouped-view .task-status-overdue .task-due.overdue {
+    color: var(--danger);
+}
+
+/* IN PROGRESS - HORIZONTAL SCROLL */
+.task-grouped-view .progress-list {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.2rem 0 1rem;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+.task-grouped-view .progress-list .task-card {
+    flex: 0 0 280px;
+    max-width: 280px;
+    scroll-snap-align: start;
+}
+
+/* COMPLETED - COMPACT GRID */
+.task-grouped-view .completed-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.task-grouped-view .completed-list .task-card {
+    padding: 1rem;
+    opacity: 0.82;
+}
+
+.task-grouped-view .completed-list .task-card:hover {
+    opacity: 1;
+}
+
+.task-grouped-view .completed-list .task-name {
+    font-size: 0.95rem;
+}
+
+.task-grouped-view .completed-list .task-due.done {
+    color: var(--success);
+}
+
+/* GENERAL CARD */
+.task-grouped-view .task-status-section .task-card {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-grouped-view .task-status-section .task-card:hover {
+    transform: translateY(-3px);
+}
+
+.task-grouped-view .task-status-section .task-card:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .task-grouped-view .overdue-list,
+    .task-grouped-view .completed-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .task-grouped-view .task-status-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .task-grouped-view .task-status-title {
+        font-size: 1rem;
+    }
+
+    .task-grouped-view .task-status-description {
+        font-size: 0.75rem;
+    }
+
+    .task-grouped-view .overdue-list,
+    .task-grouped-view .completed-list {
+        grid-template-columns: 1fr;
+    }
+
+    .task-grouped-view .progress-list .task-card {
+        flex-basis: 250px;
+        max-width: 250px;
+    }
+}

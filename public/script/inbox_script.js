@@ -1,5 +1,6 @@
 import { API } from './utils_script.js';
 import { apiGet, apiPost } from './api_script.js';
+import { loadTeam } from './page_script.js';
 
 (() => {
   const POLL_MS = 60_000;      // badge refresh interval
@@ -109,7 +110,7 @@ import { apiGet, apiPost } from './api_script.js';
   // ---------- actions ----------
   const handlers = {
     accept:  (item) => apiPost(`${API}/teams/join-request/${item.dataset.id}/decision`, { decision: 'accept' }),
-    reject:  (item) => apiPost(`${API}/teams/join-request/${item.dataset.id}/decision`, { decision: 'reject' }),
+    decline:  (item) => apiPost(`${API}/teams/join-request/${item.dataset.id}/decision`, { decision: 'decline' }),
     'mark-read': (item) => {
       const id = Number(item.dataset.id);
       return item.dataset.type === 'join_outcome'
@@ -147,6 +148,8 @@ import { apiGet, apiPost } from './api_script.js';
       refreshCount();
     } catch (err) {
       console.error(err);
+    } finally {
+      loadTeam({force: true});
     }
   });
 

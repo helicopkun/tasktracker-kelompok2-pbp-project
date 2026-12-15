@@ -141,7 +141,7 @@
                                 </div>
                                 <div class="inbox-actions">
                                     <button class="btn btn-primary" type="button" data-action="accept">Accept</button>
-                                    <button class="btn btn-delete" type="button" data-action="reject">Decline</button>
+                                    <button class="btn btn-delete" type="button" data-action="decline">Decline</button>
                                 </div>
                             </div>
                         </template>
@@ -201,9 +201,15 @@
                             </a>
                         </div>
 
-                        <div class="section-head">
-                            <h2 class="section-title">Pending Teams</h2>
-                        </div>
+                        <section id="teamPending" hidden>
+                            <div class="section-head">
+                                <h2 class="section-title">Pending Teams</h2>
+                            </div>
+                            <div id="teamPendingContainer" class="pending-item">
+                                Tes item 1
+                            </div>
+                        </section>
+                        
 
                         <div class="section-head">
                             <h2 class="section-title">Your Teams</h2>
@@ -453,6 +459,7 @@
                                 <h2 class="team-form-title">Create New Team</h2>
                                 <p class="team-form-subtitle">Set up a workspace to collaborate on tasks with your teammates.</p>
 
+                                <div id="createSuccess" class="alert alert-success" role="alert" hidden></div>
                                 <div id="createWarning" class="alert alert-warning" role="alert" hidden></div>
 
                                 <form id="createForm" novalidate>

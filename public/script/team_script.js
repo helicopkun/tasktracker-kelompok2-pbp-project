@@ -1,6 +1,6 @@
 import { API, $, tampilPesan, themeScript, showLoading, hideLoading, makeEl } from './utils_script.js';
 import { sidebar_script, checkLogin, loadUsername, loadTeam } from './page_script.js';
-import { apiGet, apiPost, apiPut, handleError, loginUrl } from './api_script.js';
+import { apiGet, apiPost, apiPut, apiDelete, handleError, loginUrl } from './api_script.js';
 import { createTeamCard } from './teamcard_script.js';
 import { loadTasksCard } from './taskcard_script.js';
 
@@ -61,6 +61,50 @@ async function showListView() {
       tampilPesan($('pesanTeam'), 'You havent joined a team');
       return;
     }
+  const pending = await apiGet(`${API}/teams/pending`);
+  
+  if (pending.length === 0) $('teamPending').hidden = true;
+  else {
+    $('teamPending').hidden = false;
+    const container = $("teamPendingContainer");
+
+    container.innerHTML = ""; // clear placeholder ("Tes item 1")
+
+    pending.forEach((team) => {
+      const item = document.createElement("div");
+      item.className = "pending-item";
+      item.dataset.id = team.id;
+
+      const name = document.createElement("strong");
+      name.textContent = team.name;
+
+      const date = document.createElement("small");
+      date.textContent = new Date(team.requested_at).toLocaleString();
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cancel-btn";
+      btn.textContent = "Cancel";
+
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        try {
+          await apiDelete(`${API}/teams/request/${team.id}`);
+          item.remove();
+          if (!container.children.length) {
+            $('teamPending').hidden = true;
+          }
+        } catch (err) {
+          btn.disabled = false;
+          alert(err.status === 404 ? "Request no longer exists" : err.message);
+        }
+      });
+
+      item.append(name, " ", date, " ", btn);
+      container.appendChild(item);
+    });
+  }
+
 }
 
 async function showDetailView(id) {
@@ -90,6 +134,42 @@ async function showDetailView(id) {
 
 function showCreateView() {
   showOnly(createView);
+  $('createForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+    const submitBtn = $('btnCreateSubmit');
+    const warning = $('createWarning');
+    const success = $('createSuccess');
+    const createName = $('createName').value.trim();
+
+    warning.hidden = true;
+    success.hidden = true;
+
+    if (!createName) {
+      tampilPesan(warning, 'Please enter a team name');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    showLoading();
+
+    try {
+      const data = await apiPost(`${API}/teams/new`, { team_name: createName });
+
+      tampilPesan(success, `Successfully created ${data.team.name}, check it out`);
+      success.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      form.reset();
+    } catch (err) {
+      tampilPesan(warning, err.message);
+      warning.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } finally {
+      loadTeam({force: true})
+      hideLoading();
+      submitBtn.disabled = false;
+    }
+  });
+
 }
 
 function showJoinView() {

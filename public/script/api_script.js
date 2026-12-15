@@ -50,6 +50,24 @@ export async function apiPut(url, body) {
   return data;
 }
 
+export async function apiDelete(url, body) {
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    ...(body !== undefined && { body: JSON.stringify(body) })
+  });
+  let data = null;
+  try { data = await res.json(); } catch { /* empty or non-JSON body (e.g. 204) */ }
+
+  if (!res.ok) {
+    const err = new Error(data?.pesan || 'delete failed');
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
 // ---------- Error helper ----------
 export function loginUrl() {
     return '/login?next=' + encodeURIComponent(location.pathname + location.search);

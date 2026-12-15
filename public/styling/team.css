@@ -694,3 +694,12 @@ button.team-card:hover .team-card-arrow {
 .team-due.skeleton { margin: 0.5rem 0 0.6rem; }
 .team-meta.skeleton { margin-bottom: 0.6rem; }
 .team-progress-head .skeleton-text { margin-bottom: 0; }
+
+
+.pending-item {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+.pending-item small { color: #888; margin-left: 8px; }
