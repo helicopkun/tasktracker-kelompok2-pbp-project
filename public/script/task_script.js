@@ -165,18 +165,38 @@ async function showDetailView(id) {
     const data = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
     renderDetail(data);
 
-    $('checklistForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+    const markDone = $('markDone');
+    markDone.checked = data.finished;
 
-    const changes = [...e.currentTarget.querySelectorAll('input[name="done"]')]
-      .filter(cb => String(cb.checked) !== cb.dataset.original)
-      .map(cb => ({ id: Number(cb.value), done: cb.checked }));
+    const form = $('checklistForm');
 
-    if (changes.length === 0) return;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
 
-      // TODO: send to the task_details endpoint once it exists
-    console.log('would submit:', changes);
-  });
+      const changes = [...form.querySelectorAll('input[name="tasks"]')]
+        .filter(cb => String(cb.checked) !== cb.dataset.original)
+        .map(cb => ({ id: Number(cb.value), done: cb.checked }));
+
+      try {
+        showLoading();
+        const requests = [
+          apiPost(`${API}/tasks/${encodeURIComponent(id)}/done`, { finished: markDone.checked }),
+        ];
+        if (changes.length) {
+          requests.push(apiPost(`${API}/tasks/${encodeURIComponent(id)}/submit`, changes));
+        }
+
+        await Promise.all(requests);
+
+        form.querySelectorAll('input[name="tasks"]').forEach(cb => {
+          cb.dataset.original = String(cb.checked);
+        });
+      } catch (err) {
+        handleError(err);
+      } finally {
+        hideLoading();
+      }
+    };
 
     const editBtn = $('btnEditDetail');
     editBtn.hidden = !data.can_manage;   // only owner / leader / co-leader

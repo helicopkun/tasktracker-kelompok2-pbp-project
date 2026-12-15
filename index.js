@@ -865,6 +865,98 @@ app.post(`${API}/tasks/details`, requireLogin, async (req, res) => {
   }
 });
 
+app.post(`${API}/tasks/:id/submit`, requireLogin, async (req, res) => {
+  const { changes } = req.body;
+  const userId = req.userId;
+  const task_id = req.params.id;
+
+  if (!Array.isArray(changes) || changes.length === 0) {
+    return res.status(400).json({ pesan: 'No changes provided' });
+  }
+
+  try {
+    if (!(await getTaskAccess(db, task_id, userId))) {
+      return res.status(404).json({ pesan: 'Task not found' });
+    }
+
+    const { rows } = await db.query(
+      `
+      WITH updated AS (
+        UPDATE task_details td
+        SET done = c.done,
+            completed_by_user_id = CASE WHEN c.done THEN $2::int4 ELSE NULL END,
+            completed_at         = CASE WHEN c.done THEN now()     ELSE NULL END
+        FROM jsonb_to_recordset($1::jsonb) AS c(id int8, done bool)
+        WHERE td.id = c.id
+          AND td.task_id = $3::int8
+        RETURNING td.id, td.done
+      ),
+      all_done AS (
+        SELECT
+          EXISTS (SELECT 1 FROM task_details WHERE task_id = $3::int8)
+          AND NOT EXISTS (
+            SELECT 1
+            FROM (
+              SELECT d.id, d.done
+              FROM task_details d
+              WHERE d.task_id = $3::int8
+                AND d.id NOT IN (SELECT id FROM updated)
+              UNION ALL
+              SELECT id, done FROM updated
+            ) x
+            WHERE x.done = false
+          ) AS v
+      ),
+      bump AS (
+        UPDATE tasks
+        SET finished = true
+        WHERE id = $3::int8
+          AND finished = false
+          AND (SELECT v FROM all_done)
+        RETURNING id
+      )
+      SELECT (t.finished OR EXISTS (SELECT 1 FROM bump)) AS finished
+      FROM tasks t
+      WHERE t.id = $3::int8
+      `,
+      [JSON.stringify(changes), userId, task_id]
+    );
+
+    res.json({ finished: rows[0].finished });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.post(`${API}/tasks/:id/done`, requireLogin, async (req, res) => {
+  const userId = req.userId;
+  const task_id = req.params.id;
+  const { finished } = req.body;
+
+
+  try {
+    if (!(await getTaskAccess(db, task_id, userId))) {
+      return res.status(404).json({ pesan: 'Task not found' });
+    }
+
+    const { rows } = await db.query(
+      `
+      UPDATE tasks
+      SET finished = $1
+      WHERE id = $2
+      RETURNING id, finished
+      `,
+      [finished, task_id]
+    );
+
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
 app.post(`${API}/teams/join-request`, requireLogin, async (req, res) => {
   const userId = req.userId;
   const joinCode = req.body.join_code?.trim();

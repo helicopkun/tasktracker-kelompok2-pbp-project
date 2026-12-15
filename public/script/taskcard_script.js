@@ -105,6 +105,8 @@ function renderTaskCard(data, fallbackDesc = '') {
   owner.textContent = data.team_name || 'Personal';
   if (data.team_name) {
     owner.href = `/team?id=${data.team_id}`;
+  } else {
+    owner.removeAttribute('href');
   }
 
   // Description
