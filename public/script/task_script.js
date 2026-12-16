@@ -183,16 +183,19 @@ async function showDetailView(id) {
 
       try {
         showLoading();
-        const requests = [
-          apiPost(`${API}/tasks/${encodeURIComponent(id)}/finished`, { finished: markDone.checked }),
-        ];
+
+        let autoFinished = false;
         if (changes.length) {
-          requests.push(apiPost(`${API}/tasks/${encodeURIComponent(id)}/subtask`, { changes }));
-          
+          const res = await apiPost(`${API}/tasks/${encodeURIComponent(id)}/subtask`, { changes });
+          autoFinished = res.finished; // server says all subtasks done -> task finished
         }
 
-        await Promise.all(requests);
-
+        if (finishedChanged) {
+          // explicit user intent wins
+          await apiPost(`${API}/tasks/${encodeURIComponent(id)}/finished`, { finished: markDone.checked });
+        } else if (autoFinished) {
+          markDone.checked = true; // reflect server state in the UI
+        }
       } catch (err) {
         handleError(err);
       } finally {
