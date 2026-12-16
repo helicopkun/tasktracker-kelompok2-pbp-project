@@ -170,7 +170,7 @@ async function showDetailView(id) {
     const markDone = $('markDone');
     markDone.disabled = false;
     markDone.checked = data.finished;
-    if (data.done == data.total) markDone.disabled = true;
+    if (data.done == data.total && data.total > 0) markDone.disabled = true;
 
     const form = $('checklistForm');
 
@@ -184,27 +184,40 @@ async function showDetailView(id) {
       try {
         showLoading();
 
-        let autoFinished = false;
         if (changes.length) {
-          const res = await apiPost(`${API}/tasks/${encodeURIComponent(id)}/subtask`, { changes });
-          autoFinished = res.finished; // server says all subtasks done -> task finished
+          await apiPost(`${API}/tasks/${encodeURIComponent(id)}/subtask`, { changes });
         }
 
+        const finishedChanged = String(markDone.checked) !== markDone.dataset.original;
         if (finishedChanged) {
-          // explicit user intent wins
           await apiPost(`${API}/tasks/${encodeURIComponent(id)}/finished`, { finished: markDone.checked });
-        } else if (autoFinished) {
-          markDone.checked = true; // reflect server state in the UI
         }
       } catch (err) {
+        console.error(err);
         handleError(err);
       } finally {
-        const updatedData = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
-        markDone.checked = updatedData.finished;
-        if (updatedData.done == updatedData.total) markDone.disabled = true;
-        else markDone.disabled = false;
-        renderDetail(updatedData);
-        hideLoading();
+        try {
+          let updatedData = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
+
+          const hasChecklist = Number(updatedData.total) > 0;
+          const allDone = hasChecklist && Number(updatedData.done) === Number(updatedData.total);
+
+          // checklist complete but task not finished -> finish it
+          if (allDone && !updatedData.finished) {
+            await apiPost(`${API}/tasks/${encodeURIComponent(id)}/finished`, { finished: true });
+            updatedData = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
+          }
+
+          markDone.checked = updatedData.finished;
+          markDone.dataset.original = String(updatedData.finished);
+          markDone.disabled = allDone; // locked only when a checklist exists and is complete
+          renderDetail(updatedData);
+        } catch (err) {
+          console.error(err);
+          handleError(err);
+        } finally {
+          hideLoading();
+        }
       }
     });
     const deleteBtn = $('btnDeleteTask');
