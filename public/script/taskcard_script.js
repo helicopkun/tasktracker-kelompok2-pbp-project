@@ -22,7 +22,8 @@ let requestId = 0;
 
 export async function loadTasksCard(
   mode = 'all',
-  { url = `${API}/tasks?scope=${mode}`, normalize = (x) => x, displayOwner = true } = {}
+  { url = `${API}/tasks?scope=${mode}`, normalize = (x) => x, displayOwner = true } = {},
+  grouped = true,
 ) {
   try {
     const myId = ++requestId;
@@ -35,26 +36,6 @@ export async function loadTasksCard(
 
     const data = normalize(body);
 
-    // =====================================================
-    // PENENTUAN HALAMAN
-    // Home dan My Tasks menggunakan grouped view.
-    // Team menggunakan tampilan kartu biasa.
-    // =====================================================
-
-    const currentUrl = new URL(window.location.href);
-    const currentPath = currentUrl.pathname.replace(/\/$/, '') || '/';
-
-    const isHomePage =
-      currentPath === '/' ||
-      currentPath === '/home';
-
-    const isMyTasksPage =
-      currentPath === '/task' &&
-      !currentUrl.searchParams.has('id') &&
-      !currentUrl.searchParams.has('action');
-
-    const shouldGroupTasks = isHomePage || isMyTasksPage;
-
     if (data.length === 0) {
       const taskContainer = $('taskContainer');
 
@@ -66,7 +47,7 @@ export async function loadTasksCard(
       return;
     }
 
-    displayTasksCard(data, displayOwner, shouldGroupTasks);
+    displayTasksCard(data, displayOwner, grouped);
     $('pesanTask').hidden = true;
 
   } catch (error) {
@@ -169,7 +150,7 @@ function displayTasksCard(data, displayOwner = true, grouped = false) {
 
     const isOverdue = !isDone &&
       Boolean(d.due) &&
-      Math.ceil((new Date(d.due) - Date.now()) / 86400000) < 0;
+      new Date(d.due).getTime() < Date.now();
 
     if (isDone) {
       groups.completed.push(d);
@@ -242,14 +223,14 @@ function displayTasksCard(data, displayOwner = true, grouped = false) {
 
     createTaskSection(
       'In Progress',
-      'Keep working on your active tasks.',
+      'Keep working on active tasks.',
       groups.progress,
       'progress'
     ),
 
     createTaskSection(
       'Completed',
-      'Tasks you have successfully finished.',
+      'Tasks successfully finished.',
       groups.completed,
       'completed'
     )

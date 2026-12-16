@@ -75,7 +75,7 @@ app.post(`${API}/register`, async (req, res) => {
     res.json({ needsVerification: true, email });
   } catch (err) {
     if (err.code === '23505') return res.status(400).json({ pesan: 'Username or email already taken' });
-    if (err.status) return res.status(err.status).json({ pesan: err.pesan });
+    if (err.status) return res.status(err.status).json({ pesan: err.message });
     console.error(err);
     res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
@@ -126,7 +126,7 @@ app.post(`${API}/resend-otp`, async (req, res) => {
     if (rows.length) await sendOtp(rows[0].id, email);
     res.json({ ok: true });
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ pesan: err.pesan });
+    if (err.status) return res.status(err.status).json({ pesan: err.message });
     console.error(err);
     res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
@@ -182,7 +182,7 @@ app.post(`${API}/change-password`, async (req, res) => {
     await sendOtp(rows[0].id, email, 'reset');
     res.json({ ok: true });
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ pesan: err.pesan });
+    if (err.status) return res.status(err.status).json({ pesan: err.message });
     console.error(err);
     res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
@@ -253,6 +253,7 @@ app.get(`${API}/me`, requireLogin, async (req, res) => {
     res.status(500).json({ pesan: 'Something went wrong in the server' });
   }
 });
+
 
 // Shared visibility rule (matches the /stats rule that gives 13)
 const visibilityWhere = (scope = 'all') => {
@@ -796,6 +797,35 @@ app.get(`${API}/teams/:id/tasks`, requireLogin, async (req, res) => {
 
 
 // POST APIs
+app.post(`${API}/change-username`, requireLogin, async (req, res) => {
+  const newUsername = typeof req.body.newUsername === 'string' ? req.body.newUsername.trim() : '';
+
+  if (!newUsername) {
+    return res.status(400).json({ pesan: 'Username cannot be empty' });
+  }
+  if (newUsername.length > 50) {
+    return res.status(400).json({ pesan: 'Username must be 50 characters or fewer' });
+  }
+
+  try {
+    const result = await db.query(
+      'UPDATE users SET username = $1 WHERE id = $2',
+      [newUsername, req.userId]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ pesan: 'User not found' });
+    }
+    res.json({ pesan: 'Username changed successfully', username: newUsername });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ pesan: 'Username already taken' });
+    }
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
 app.post(`${API}/tasks`, requireLogin, async (req, res) => {
   const { name, due_date, description, team_id, details, assignees } = req.body;
   const userId = Number(req.userId);
@@ -1212,6 +1242,82 @@ app.put(`${API}/tasks/:id`, requireLogin, async (req, res) => {
     client.release();
   }
 });
+// Rename team (Owner only)
+app.put(`${API}/teams/:id`, requireLogin, async (req, res) => {
+  const teamId = Number(req.params.id);
+  const teamName = typeof req.body.team_name === 'string' ? req.body.team_name.trim() : '';
+
+  if (!Number.isInteger(teamId)) return res.status(400).json({ pesan: 'Invalid team id' });
+  if (!teamName) return res.status(400).json({ pesan: 'Team name is required' });
+  if (teamName.length > 100) return res.status(400).json({ pesan: 'Team name must be 100 characters or fewer' });
+
+  try {
+    const myRole = await getTeamRole(db, teamId, req.userId);
+    if (myRole !== 'owner') {
+      return res.status(403).json({ pesan: 'Only the team owner can rename the team' });
+    }
+
+    const { rows } = await db.query(
+      `UPDATE teams SET name = $1 WHERE id = $2 RETURNING id, name`,
+      [teamName, teamId]
+    );
+    if (!rows.length) return res.status(404).json({ pesan: 'This team doesnt exist' });
+
+    res.json({ ok: true, team: rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+// Promote / Demote member (Owner only)
+app.put(`${API}/teams/:id/members/:memberId`, requireLogin, async (req, res) => {
+  const teamId = Number(req.params.id);
+  const memberId = Number(req.params.memberId);
+  const newRole = req.body.role;
+
+  if (!Number.isInteger(teamId) || !Number.isInteger(memberId)) {
+    return res.status(400).json({ pesan: 'Invalid team or member id' });
+  }
+  if (!['admin', 'member'].includes(newRole)) {
+    return res.status(400).json({ pesan: 'Invalid role' });
+  }
+  if (memberId === Number(req.userId)) {
+    return res.status(400).json({ pesan: 'You cannot change your own role' });
+  }
+
+  try {
+    const myRole = await getTeamRole(db, teamId, req.userId);
+    if (myRole !== 'owner') {
+      return res.status(403).json({ pesan: 'Only the team owner can change member roles' });
+    }
+
+    const targetRole = await getTeamRole(db, teamId, memberId);
+    if (!targetRole) {
+      return res.status(404).json({ pesan: 'Member not found in this team' });
+    }
+    if (targetRole === 'owner') {
+      return res.status(403).json({ pesan: 'Cannot change the owner role' });
+    }
+
+    const { rows } = await db.query(
+      `UPDATE team_members
+       SET role = $1
+       WHERE team_id = $2 AND member_id = $3 AND role <> 'owner'
+       RETURNING member_id, role`,
+      [newRole, teamId, memberId]
+    );
+    if (!rows.length) {
+      return res.status(404).json({ pesan: 'Member not found in this team' });
+    }
+
+    res.json({ ok: true, member: rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
 
 // DELETE APIs
 app.delete(`${API}/teams/request/:id`, requireLogin, async (req, res) => {
@@ -1227,6 +1333,123 @@ app.delete(`${API}/teams/request/:id`, requireLogin, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.delete(`${API}/teams/leave/:id`, requireLogin, async (req, res) => {
+  const teamId = req.params.id;
+  const userId = req.userId;
+  const query = `DELETE FROM team_members WHERE team_id = $1 AND member_id = $2`;
+  try {
+    const result = await db.query(query, [teamId, userId]);
+    if (result.rowCount === 0) {
+      return res.status(404).json({ pesan: 'Request not found' });
+    }
+    res.status(204).end();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+
+app.delete(`${API}/teams/:id`, requireLogin, async (req, res) => {
+  const teamId = req.params.id;
+  const userId = req.userId;
+  const query = `DELETE FROM teams WHERE id = $1 AND owner_id = $2`;
+  try {
+    const result = await db.query(query, [teamId, userId]);
+    if (result.rowCount === 0) {
+      return res.status(404).json({ pesan: 'Request not found' });
+    }
+    res.status(204).end();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  }
+});
+// Kick member (Owner -> admin/member, Admin -> member only)
+app.delete(`${API}/teams/:id/members/:memberId`, requireLogin, async (req, res) => {
+  const teamId = Number(req.params.id);
+  const memberId = Number(req.params.memberId);
+
+  if (!Number.isInteger(teamId) || !Number.isInteger(memberId)) {
+    return res.status(400).json({ pesan: 'Invalid team or member id' });
+  }
+  if (memberId === Number(req.userId)) {
+    return res.status(400).json({ pesan: 'You cannot kick yourself' });
+  }
+
+  const client = await db.connect();
+  try {
+    const myRole = await getTeamRole(client, teamId, req.userId);
+    if (!myRole || !['owner', 'admin'].includes(myRole)) {
+      return res.status(403).json({ pesan: 'You do not have permission to kick members' });
+    }
+
+    const targetRole = await getTeamRole(client, teamId, memberId);
+    if (!targetRole) {
+      return res.status(404).json({ pesan: 'Member not found in this team' });
+    }
+    if (targetRole === 'owner' || (LVL[myRole] ?? 0) <= (LVL[targetRole] ?? 0)) {
+      return res.status(403).json({ pesan: 'You do not have permission to kick this member' });
+    }
+
+    await client.query('BEGIN');
+    await client.query(
+      `DELETE FROM task_assignees WHERE team_id = $1 AND user_id = $2`,
+      [teamId, memberId]
+    );
+    const result = await client.query(
+      `DELETE FROM team_members WHERE team_id = $1 AND member_id = $2 AND role <> 'owner'`,
+      [teamId, memberId]
+    );
+    await client.query('COMMIT');
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ pesan: 'Member not found in this team' });
+    }
+
+    res.status(204).end();
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error(err);
+    res.status(500).json({ pesan: 'Something went wrong in the server' });
+  } finally {
+    client.release();
+  }
+});
+
+app.delete(`${API}/tasks/:id`, requireLogin, async (req, res) => {
+  const userId = req.userId;
+  const taskId = req.params.id;
+
+  try {
+    const query = `
+      DELETE FROM tasks t
+      WHERE id = $1
+        AND (
+          owner_id = $2
+          OR EXISTS (
+            SELECT 1
+            FROM team_members tm
+            WHERE tm.team_id = t.team_id
+              AND tm.member_id = $2
+          )
+        )
+    `;
+
+    const result = await db.query(query, [taskId, userId]);
+
+    if (result.rowCount === 0) {
+      // Task doesn't exist or the user has no permission.
+      // Returning 404 for both avoids leaking which task IDs exist.
+      return res.status(404).json({ pesan: "Task not found" });
+    }
+
+    res.status(204).send();
+  } catch (err) {
+    console.error("Failed to delete task:", err);
+    res.status(500).json({ pesan: "Something went wrong in the server " });
   }
 });
 

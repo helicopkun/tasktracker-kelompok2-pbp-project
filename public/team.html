@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskTracker | Team</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="styling/style.css">
     <link rel="stylesheet" href="styling/home.css">
     <link rel="stylesheet" href="styling/team.css">
+    <link rel="stylesheet" href="styling/task.css">
 </head>
+
 <body>
 
     <div class="app-shell">
@@ -50,9 +54,8 @@
 
             <div class="sidebar-section-row">
                 <span class="sidebar-section">Your Team</span>
-                <button type="button" class="sidebar-add"
-                        data-bs-toggle="modal" data-bs-target="#teamModal"
-                        aria-label="Manage team" title="Manage team"> +
+                <button type="button" class="sidebar-add" data-bs-toggle="modal" data-bs-target="#teamModal"
+                    aria-label="Manage team" title="Manage team"> +
                 </button>
             </div>
             <!-- #dataTeam diisi oleh home_script.js (baris <tr><td>) -->
@@ -65,13 +68,18 @@
 
         <!-- Tampilan kanan -->
         <div class="app-main">
-            
-             <header class="topbar">
+
+            <header class="topbar">
                 <div class="d-flex align-items-center gap-2 gap-md-3">
-                    <button type="button" class="sidebar-toggle d-md-none" data-sidebar-toggle
-                        aria-controls="sidebar" aria-expanded="false"
-                        aria-label="Open sidebar" title="Open sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button>
-                    <a href="/team" style="text-decoration: none;"><h1 class="topbar-title">Teams</h1></a>
+                    <button type="button" class="sidebar-toggle d-md-none" data-sidebar-toggle aria-controls="sidebar"
+                        aria-expanded="false" aria-label="Open sidebar" title="Open sidebar"><svg width="20" height="20"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" aria-hidden="true">
+                            <path d="M5 9h14M5 15h14" />
+                        </svg></button>
+                    <a href="/team" style="text-decoration: none;">
+                        <h1 class="topbar-title">Teams</h1>
+                    </a>
                     <div class="topbar-clock d-none d-md-inline-flex" aria-label="Current date and time">
                         <span id="currentDate"></span>
                         <span class="topbar-clock-sep" aria-hidden="true">•</span>
@@ -80,25 +88,22 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <button
-                        id="themeToggle"
-                        class="btn btn-ghost btn-theme"
-                        type="button"
-                        aria-label="Switch theme"
-                        title="Switch theme"
-                    >
+                    <button id="themeToggle" class="btn btn-ghost btn-theme" type="button" aria-label="Switch theme"
+                        title="Switch theme">
                         <i data-lucide="sun"></i>
                     </button>
 
                     <div class="inbox-wrapper">
-                        <button id="inbox" class="btn btn-quiet" type="button" aria-haspopup="true" aria-expanded="false">
+                        <button id="inbox" class="btn btn-quiet" type="button" aria-haspopup="true"
+                            aria-expanded="false">
                             Inbox <span id="inbox-badge" class="inbox-badge" hidden>0</span>
                         </button>
 
                         <div id="inbox-dropdown" class="inbox-dropdown" hidden>
                             <div class="inbox-header">
                                 <h4>Notifications</h4>
-                                <button id="inbox-mark-all" class="btn btn-ghost inbox-mark-read" type="button">Mark all read</button>
+                                <button id="inbox-mark-all" class="btn btn-ghost inbox-mark-read" type="button">Mark all
+                                    read</button>
                             </div>
 
                             <!-- Real items get rendered here by inbox.js -->
@@ -150,11 +155,13 @@
                         <template id="tpl-join_outcome">
                             <div class="inbox-item is-unread">
                                 <div class="inbox-item-text">
-                                    Your request to join <strong data-slot="team"></strong> was <strong data-slot="status"></strong>
+                                    Your request to join <strong data-slot="team"></strong> was <strong
+                                        data-slot="status"></strong>
                                     <span class="inbox-time" data-slot="time"></span>
                                 </div>
                                 <div class="inbox-actions">
-                                    <button class="btn btn-delete" type="button" data-action="mark-read">Mark as read</button>
+                                    <button class="btn btn-delete" type="button" data-action="mark-read">Mark as
+                                        read</button>
                                 </div>
                             </div>
                         </template>
@@ -163,17 +170,19 @@
                         <template id="tpl-task_assigned">
                             <div class="inbox-item is-unread">
                                 <div class="inbox-item-text">
-                                    You were assigned to <strong data-slot="task"></strong> in <strong data-slot="team"></strong>
+                                    You were assigned to <strong data-slot="task"></strong> in <strong
+                                        data-slot="team"></strong>
                                     <span class="inbox-time" data-slot="time"></span>
                                 </div>
                                 <div class="inbox-actions">
-                                    <button class="btn btn-delete" type="button" data-action="mark-read">Mark as read</button>
+                                    <button class="btn btn-delete" type="button" data-action="mark-read">Mark as
+                                        read</button>
                                 </div>
                             </div>
                         </template>
                     </div>
 
-                    
+
                     <a href="/profile" class="nav-user" title="Open profile" aria-label="Open profile">
                         <span class="nav-user-text">
                             <span class="d-none d-sm-inline">Hi, </span><span id="username">...</span>
@@ -201,15 +210,19 @@
                             </a>
                         </div>
 
-                        <section id="teamPending" hidden>
+                        <section id="teamPending" class="pending-section" hidden>
                             <div class="section-head">
-                                <h2 class="section-title">Pending Teams</h2>
+                                <div>
+                                    <h2 class="section-title">Pending Teams</h2>
+                                    <p class="pending-subtitle">
+                                        Team requests waiting for approval
+                                    </p>
+                                </div>
                             </div>
-                            <div id="teamPendingContainer" class="pending-item">
-                                Tes item 1
-                            </div>
+
+                            <div id="teamPendingContainer" class="pending-list"></div>
                         </section>
-                        
+
 
                         <div class="section-head">
                             <h2 class="section-title">Your Teams</h2>
@@ -277,7 +290,7 @@
 
                     <!-- 2. DETAIL VIEW: /team?id=... -->
                     <section id="detailView" class="team-section" hidden>
-                            <!-- Sisi kanan: daftar member & aksi tim -->
+                        <!-- Sisi kanan: daftar member & aksi tim -->
                         <div class="team-detail-header">
                             <div class="team-detail-heading">
                                 <a href="/team" class="btn btn-quiet btn-team-back">&larr; Back</a>
@@ -296,8 +309,8 @@
                         </div>
 
                         <div class="team-detail-layout" id="teamDetailLayout">
+                            <p id="pesanTask" class="team-note" hidden></p>
                             <div id="taskContainer" class="team-tasks-pane"></div>
-                            <p id="pesanTask" class="team-note"></p>
 
                             <!-- Sisi kanan: collapsible member sidebar -->
                             <aside class="team-members-pane" id="memberSidebar" aria-label="Team members">
@@ -316,15 +329,18 @@
                                 <p id="pesanMember" class="team-note"></p>
 
                                 <div class="team-members-actions">
-                                    <button type="button" class="btn btn-quiet w-100 btn-team-action" id="btnEditTeam" hidden>
+                                    <button type="button" class="btn btn-quiet w-100 btn-team-action" id="btnEditTeam"
+                                        hidden>
                                         <i data-lucide="settings" aria-hidden="true"></i>
                                         <span>Edit Team</span>
                                     </button>
-                                    <button type="button" class="btn btn-outline-danger w-100 btn-team-action" id="btnDeleteTeam" hidden>
+                                    <button type="button" class="btn btn-outline-danger w-100 btn-team-action"
+                                        id="btnDeleteTeam" hidden>
                                         <i data-lucide="trash-2" aria-hidden="true"></i>
                                         <span>Delete Team</span>
                                     </button>
-                                    <button type="button" class="btn btn-outline-danger w-100 btn-team-action" id="btnLeaveTeam" hidden>
+                                    <button type="button" class="btn btn-outline-danger w-100 btn-team-action"
+                                        id="btnLeaveTeam" hidden>
                                         <i data-lucide="log-out" aria-hidden="true"></i>
                                         <span>Leave Team</span>
                                     </button>
@@ -334,7 +350,8 @@
                         </div>
 
                         <!-- Modal Task Detail -->
-                        <div class="modal fade task-modal" id="taskModal" tabindex="-1" aria-labelledby="taskName" aria-hidden="true">
+                        <div class="modal fade task-modal" id="taskModal" tabindex="-1" aria-labelledby="taskName"
+                            aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                                 <div class="modal-content">
                                     <div class="modal-header task-modal-header">
@@ -348,7 +365,8 @@
                                             </div>
                                             <h5 class="modal-title task-modal-title" id="taskName">Task..</h5>
                                         </div>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
                                     </div>
 
                                     <div class="modal-body task-modal-body">
@@ -369,7 +387,9 @@
                                                 </span>
                                             </div>
                                             <div class="progress task-modal-progress">
-                                                <div class="progress-bar" id="taskProgressBar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                                <div class="progress-bar" id="taskProgressBar" role="progressbar"
+                                                    style="width: 0%" aria-valuenow="0" aria-valuemin="0"
+                                                    aria-valuemax="100"></div>
                                             </div>
                                         </div>
 
@@ -397,32 +417,100 @@
                         </div>
                     </section>
 
-                    <!-- 3. EDIT VIEW: /team?id=...&action=edit (Leader only) -->
+                    <!-- 3. EDIT VIEW: /team?id=...&action=edit (Owner & Admin) -->
                     <section id="editView" class="team-section" hidden>
-                        <div class="team-form-wrapper">
-                            <a id="editCancel" href="/team" class="btn btn-quiet mb-3">&larr; Cancel</a>
-                            <div class="team-form-card card-surface">
-                                <h2 class="team-form-title">Edit Team</h2>
-                                <p class="team-form-subtitle" id="editTeamSubtitle">Manage team details and members.</p>
+                        <div class="form-actions">
+                            <a id="editCancel" href="/team" class="btn btn-quiet btn-task-action">
+                                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                                <span>Back to Team</span>
+                            </a>
+                        </div>
 
-                                <div id="editWarning" class="alert alert-warning" role="alert" hidden></div>
-
-                                <form id="editTeamForm" novalidate>
-                                    <div class="mb-3">
-                                        <label for="editTeamName" class="form-label">Team Name</label>
-                                        <input type="text" class="form-control" id="editTeamName" name="name" maxlength="100" required>
+                        <div class="card-surface task-form-card team-edit-card">
+                            <div class="task-form-header team-edit-header">
+                                <div>
+                                    <div class="team-edit-title-row">
+                                        <h1 class="task-form-title">Edit Team</h1>
+                                        <span class="role-badge" id="editMyRoleBadge">Owner</span>
                                     </div>
-
-                                    <div class="mb-4">
-                                        <label class="form-label">Members</label>
-                                        <ul class="team-edit-members list-unstyled" id="editMemberList"></ul>
-                                    </div>
-
-                                    <div class="team-form-footer">
-                                        <button type="submit" class="btn btn-accent" id="btnEditSubmit">Save Changes</button>
-                                    </div>
-                                </form>
+                                    <p class="task-form-subtitle" id="editTeamSubtitle">
+                                        Update team settings and manage member roles below.
+                                    </p>
+                                </div>
                             </div>
+
+                            <div id="editWarning" class="alert alert-warning" role="alert" hidden></div>
+                            <div id="editSuccess" class="alert alert-success" role="alert" hidden></div>
+
+                            <form id="editTeamForm" novalidate>
+                                <!-- 2 kolom seperti Create Task: Nama Team & Join Code -->
+                                <div class="task-form-grid mb-4">
+                                    <div>
+                                        <label for="editTeamName" class="form-label">
+                                            Team Name <span class="form-required" id="editNameRequired" aria-hidden="true">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="editTeamName"
+                                            name="name"
+                                            maxlength="100"
+                                            placeholder="e.g. Frontend Squad"
+                                            required
+                                        >
+                                        <div class="form-text" id="editNameHint" hidden>
+                                            Only the team owner can rename the team.
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label for="editTeamCode" class="form-label">
+                                            Join Code <span class="form-optional">(read-only)</span>
+                                        </label>
+                                        <div class="team-code-field">
+                                            <input
+                                                type="text"
+                                                class="form-control team-code-input"
+                                                id="editTeamCode"
+                                                readonly
+                                                value="—"
+                                            >
+                                            <button
+                                                type="button"
+                                                class="btn btn-quiet btn-copy-code"
+                                                id="btnCopyJoinCode"
+                                                title="Copy join code"
+                                                aria-label="Copy join code"
+                                            >
+                                                <i class="bi bi-copy" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Kotak manajemen member (gaya .task-details-box di Create Task) -->
+                                <div class="task-details-box team-members-box">
+                                    <div class="task-details-head">
+                                        <div class="team-members-box-title">
+                                            <label class="form-label mb-0">Team Members</label>
+                                            <span class="team-member-count" id="editMemberCount">0</span>
+                                        </div>
+                                        <span class="task-details-hint" id="editMemberHint">
+                                            Promote, demote, or remove members
+                                        </span>
+                                    </div>
+
+                                    <ul class="team-edit-members list-unstyled" id="editMemberList"></ul>
+                                </div>
+
+                                <div class="task-form-footer" id="editFormFooter">
+                                    <a id="editCancelFooter" href="/team" class="btn btn-quiet">Cancel</a>
+                                    <button type="submit" class="btn btn-accent btn-task-action" id="btnEditSubmit">
+                                        <i data-lucide="save" aria-hidden="true"></i>
+                                        <span>Save Changes</span>
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </section>
 
@@ -440,11 +528,13 @@
                                 <form id="joinForm" novalidate>
                                     <div class="mb-3">
                                         <label for="joinCode" class="form-label">Team Code</label>
-                                        <input type="text" class="form-control" id="joinCode" name="code" placeholder="e.g. TM-8X4K2" autocomplete="off" required>
+                                        <input type="text" class="form-control" id="joinCode" name="code"
+                                            placeholder="e.g. TM-8X4K2" autocomplete="off" required>
                                     </div>
 
                                     <div class="team-form-footer">
-                                        <button type="submit" class="btn btn-accent" id="btnJoinSubmit">Join Team</button>
+                                        <button type="submit" class="btn btn-accent" id="btnJoinSubmit">Join
+                                            Team</button>
                                     </div>
                                 </form>
                             </div>
@@ -457,7 +547,8 @@
                             <a href="/team" class="btn btn-quiet mb-3">&larr; Back</a>
                             <div class="team-form-card card-surface">
                                 <h2 class="team-form-title">Create New Team</h2>
-                                <p class="team-form-subtitle">Set up a workspace to collaborate on tasks with your teammates.</p>
+                                <p class="team-form-subtitle">Set up a workspace to collaborate on tasks with your
+                                    teammates.</p>
 
                                 <div id="createSuccess" class="alert alert-success" role="alert" hidden></div>
                                 <div id="createWarning" class="alert alert-warning" role="alert" hidden></div>
@@ -465,22 +556,26 @@
                                 <form id="createForm" novalidate>
                                     <div class="mb-3">
                                         <label for="createName" class="form-label">Team Name</label>
-                                        <input type="text" class="form-control" id="createName" name="name" maxlength="100" placeholder="e.g. Frontend Squad" required>
+                                        <input type="text" class="form-control" id="createName" name="name"
+                                            maxlength="100" placeholder="e.g. Frontend Squad" required>
                                     </div>
 
                                     <div class="team-form-footer">
-                                        <button type="submit" class="btn btn-accent" id="btnCreateSubmit">Create Team</button>
+                                        <button type="submit" class="btn btn-accent" id="btnCreateSubmit">Create
+                                            Team</button>
                                     </div>
                                 </form>
                             </div>
                         </div>
                     </section>
-                    <div class="modal fade" id="teamModal" tabindex="-1" aria-labelledby="teamModalTitle" aria-hidden="true">
+                    <div class="modal fade" id="teamModal" tabindex="-1" aria-labelledby="teamModalTitle"
+                        aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
                                 <div class="modal-header">
                                     <h5 class="modal-title" id="teamModalTitle">Add new Team</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
                                 </div>
 
                                 <div class="modal-body">
@@ -488,25 +583,31 @@
 
                                         <a href="/team?action=join" class="team-choice card-surface is-interactive">
                                             <span class="stat-icon stat-icon-progress">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
-                                                <path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>
-                                            </svg>
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                    aria-hidden="true">
+                                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                                                    <path d="m10 17 5-5-5-5" />
+                                                    <path d="M15 12H3" />
+                                                </svg>
                                             </span>
                                             <span class="team-choice-title">Join Team</span>
-                                            <span class="team-choice-desc">Enter a join code and wait for the leader's approval.</span>
+                                            <span class="team-choice-desc">Enter a join code and wait for the leader's
+                                                approval.</span>
                                         </a>
 
                                         <a href="/team?action=new" class="team-choice card-surface is-interactive">
                                             <span class="stat-icon stat-icon-total">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M12 5v14"/><path d="M5 12h14"/>
-                                            </svg>
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                    aria-hidden="true">
+                                                    <path d="M12 5v14" />
+                                                    <path d="M5 12h14" />
+                                                </svg>
                                             </span>
                                             <span class="team-choice-title">Create Team</span>
-                                            <span class="team-choice-desc">Start a new team and invite others with a code.</span>
+                                            <span class="team-choice-desc">Start a new team and invite others with a
+                                                code.</span>
                                         </a>
 
                                     </div>
@@ -520,8 +621,8 @@
         </div>
     </div>
 
-    <div id="loadingOverlay" class="loading-overlay" role="alertdialog"
-        aria-modal="true" aria-live="polite" aria-hidden="true">
+    <div id="loadingOverlay" class="loading-overlay" role="alertdialog" aria-modal="true" aria-live="polite"
+        aria-hidden="true">
         <div class="loading-box">
             <div class="spinner"></div>
             <p class="loading-text" id="loadingText">Loading...</p>
@@ -555,22 +656,22 @@
 
             const u = localStorage.getItem('username');
             if (u && u !== 'null' && u !== 'undefined') {
-            document.getElementById('username').textContent = u;
+                document.getElementById('username').textContent = u;
             }
             try {
-            const teams = JSON.parse(localStorage.getItem('teams') || '[]');
-            const tbody = document.getElementById('dataTeam');
-            teams.forEach(d => {
-                const tr = document.createElement('tr');
-                const td = document.createElement('td');
-                const a = document.createElement('a');
-                a.textContent = d.name;
-                a.href = `/team?id=${d.id}`;
-                td.appendChild(a);
-                tr.appendChild(td);
-                tbody.appendChild(tr);
-            });
-            } catch {}
+                const teams = JSON.parse(localStorage.getItem('teams') || '[]');
+                const tbody = document.getElementById('dataTeam');
+                teams.forEach(d => {
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    const a = document.createElement('a');
+                    a.textContent = d.name;
+                    a.href = `/team?id=${d.id}`;
+                    td.appendChild(a);
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                });
+            } catch { }
         })();
     </script>
 
@@ -578,4 +679,5 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script type="module" src="script/team_script.js"></script>
 </body>
+
 </html>

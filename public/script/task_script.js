@@ -1,6 +1,6 @@
 import { API, $, tampilPesan, themeScript, showLoading, hideLoading, toLocalInputValue, makeEl } from './utils_script.js';
-import { sidebar_script, checkLogin, loadUsername, loadTeam } from './page_script.js';
-import { apiGet, apiPost, apiPut, handleError, loginUrl } from './api_script.js';
+import { sidebar_script, checkLogin, loadUsername, loadTeam, showWarningPopup } from './page_script.js';
+import { apiDelete, apiGet, apiPost, apiPut, handleError, loginUrl } from './api_script.js';
 import { loadTasksCard, btnCreateTask } from './taskcard_script.js';
 
 themeScript();
@@ -168,7 +168,9 @@ async function showDetailView(id) {
     renderDetail(data);
     
     const markDone = $('markDone');
+    markDone.disabled = false;
     markDone.checked = data.finished;
+    if (data.done == data.total) markDone.disabled = true;
 
     const form = $('checklistForm');
 
@@ -186,6 +188,7 @@ async function showDetailView(id) {
         ];
         if (changes.length) {
           requests.push(apiPost(`${API}/tasks/${encodeURIComponent(id)}/subtask`, { changes }));
+          
         }
 
         await Promise.all(requests);
@@ -195,10 +198,22 @@ async function showDetailView(id) {
       } finally {
         const updatedData = await apiGet(`${API}/tasks/${encodeURIComponent(id)}`);
         markDone.checked = updatedData.finished;
+        if (updatedData.done == updatedData.total) markDone.disabled = true;
+        else markDone.disabled = false;
         renderDetail(updatedData);
         hideLoading();
       }
     });
+    const deleteBtn = $('btnDeleteTask');
+    deleteBtn.hidden = !data.can_manage;
+    deleteBtn.addEventListener('click', async () => {
+      const ok = await showWarningPopup(`You want to delete ${data.name}? You cannot undo this`);
+      if (ok) {
+        await apiDelete(`${API}/tasks/${encodeURIComponent(id)}`);
+        history.back();
+      }
+    });
+
 
     const editBtn = $('btnEditDetail');
     editBtn.hidden = !data.can_manage;   // only owner / leader / co-leader
@@ -225,7 +240,7 @@ $('btnCopyLink').addEventListener('click', async () => {
 // ---------- list view ----------
 async function showListView() {
   showOnly(listView);
-  loadTasksCard();
+  // loadTasksCard();
   loadCalendarTasks();
 }
 
@@ -933,6 +948,7 @@ function renderCalendarTaskList(dateKey) {
       root: calendarTaskList
     });
   }
+  calendarTaskList.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 

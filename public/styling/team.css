@@ -695,11 +695,368 @@ button.team-card:hover .team-card-arrow {
 .team-meta.skeleton { margin-bottom: 0.6rem; }
 .team-progress-head .skeleton-text { margin-bottom: 0; }
 
+/* ---------- Fix avatar foto di dalam lingkaran member ---------- */
+.team-member-icon {
+    overflow: hidden;
+}
+
+.team-member-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ---------- Edit Team View (selaras dengan Create Task) ---------- */
+.team-edit-card {
+    max-width: 780px;
+}
+
+.team-edit-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.team-edit-card .form-control[disabled],
+.team-edit-card .form-control[readonly] {
+    background-color: color-mix(in srgb, var(--bg-main) 75%, var(--bg-card));
+    color: var(--text-secondary);
+    cursor: default;
+}
+
+/* Field Join Code + tombol copy */
+.team-code-field {
+    display: flex;
+    align-items: stretch;
+    gap: 0.45rem;
+}
+
+.team-code-input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+
+.btn-copy-code {
+    flex-shrink: 0;
+    padding: 0 0.85rem;
+}
+
+/* Kotak daftar member */
+.team-members-box {
+    margin-bottom: 0;
+}
+
+.team-members-box-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.team-edit-members {
+    margin: 0.85rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.team-edit-member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.team-edit-member-row:hover {
+    border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border));
+}
+
+.team-edit-member-info {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.team-edit-member-info .team-member-icon {
+    width: 34px;
+    height: 34px;
+}
+
+.team-edit-member-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.team-edit-member-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+/* Badge hierarki role: Owner > Admin > Member */
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.16rem 0.58rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.role-badge.is-owner {
+    color: var(--warning);
+    background: var(--warning-tint);
+    border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+}
+
+.role-badge.is-admin {
+    color: var(--accent-soft);
+    background: var(--accent-tint);
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 35%, transparent);
+}
+
+:root[data-bs-theme="light"] .role-badge.is-admin {
+    color: var(--accent-primary);
+}
+
+.role-badge.is-member {
+    color: var(--text-secondary);
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+}
+
+/* Grup tombol Promote / Demote / Kick */
+.team-member-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.btn-member-role,
+.btn-member-kick {
+    padding: 0.34rem 0.7rem;
+    font-size: 0.78rem;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+}
+
+.btn-member-role i,
+.btn-member-kick i {
+    font-size: 0.82rem;
+}
+
+.team-member-locked {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-style: italic;
+    padding-right: 0.25rem;
+}
+
+@media (max-width: 639.98px) {
+    .team-edit-member-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.7rem;
+    }
+
+    .team-member-controls {
+        justify-content: flex-end;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--border-subtle);
+    }
+}
+
+/* =========================================
+   PENDING TEAMS - MODERN UI
+========================================= */
+
+.pending-section {
+    margin-bottom: 2rem;
+}
+
+.pending-subtitle {
+    margin: 0.65rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.pending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    width: 100%;
+}
 
 .pending-item {
-  padding: 8px 12px;
-  margin-bottom: 8px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.35rem 1.25rem;
+
+    padding: 1.15rem 1.35rem;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
-.pending-item small { color: #888; margin-left: 8px; }
+
+.pending-item:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.pending-item strong {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+
+    color: var(--text-primary);
+    font-size: 0.98rem;
+    font-weight: 700;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.pending-item strong::before {
+    content: "";
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border);
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.pending-item small {
+    display: block;
+    margin: 0;
+    padding-left: 2.8rem;
+
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.pending-item .cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+
+    min-height: 36px;
+    padding: 0.5rem 0.9rem;
+
+    color: var(--danger, #dc5656);
+    background: transparent;
+
+    border: 1px solid rgba(220, 86, 86, 0.3);
+    border-radius: 9px;
+
+    font-size: 0.82rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pending-item .cancel-btn::before {
+    content: "×";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1;
+    position: relative;
+    top: -0.5px;
+}
+
+.pending-item .cancel-btn:hover:not(:disabled) {
+    background: rgba(220, 86, 86, 0.09);
+    border-color: var(--danger, #dc5656);
+}
+
+.pending-item .cancel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 575.98px) {
+    .pending-item {
+        padding: 1rem;
+        gap: 0.7rem;
+    }
+
+    .pending-item .cancel-btn {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+
+
+/* Fix ukuran tombol Cancel Pending Teams */
+.pending-item .cancel-btn {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+
+    width: auto !important;
+    min-width: 90px;
+    max-width: 110px;
+    min-height: 34px;
+    height: 34px;
+
+    padding: 0.35rem 0.7rem !important;
+
+    font-size: 0.78rem;
+    line-height: 1;
+    white-space: nowrap;
+
+    flex: 0 0 auto;
+}
+
+/* Tampilan mobile */
+@media (max-width: 575.98px) {
+    .pending-item .cancel-btn {
+        grid-column: 1 / -1;
+        grid-row: auto;
+
+        width: fit-content !important;
+        min-width: 90px;
+        max-width: 110px;
+
+        justify-self: end;
+    }
+}

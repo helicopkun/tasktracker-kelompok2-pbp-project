@@ -200,3 +200,53 @@ export function sidebar_script() {
       render();
   }
 }
+
+
+export function showWarningPopup(message) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "confirm-overlay";
+
+    overlay.innerHTML = `
+      <div class="confirm-dialog card-surface" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="confirm-head">
+          <div class="confirm-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+              <path d="M12 9v4"/>
+              <path d="M12 17h.01"/>
+            </svg>
+          </div>
+          <h3 class="confirm-title" id="confirmTitle">Are you sure?</h3>
+        </div>
+        <p class="confirm-message"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-quiet" data-action="cancel">Cancel</button>
+          <button type="button" class="btn confirm-btn-danger" data-action="confirm">Confirm</button>
+        </div>
+      </div>`;
+
+    // textContent keeps the message safe from HTML injection
+    overlay.querySelector("p").textContent = message;
+
+    const close = (result) => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve(result);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") close(false);
+    };
+
+    overlay.addEventListener("click", (e) => {
+      const action = e.target.dataset.action;
+      if (action === "confirm") close(true);
+      else if (action === "cancel" || e.target === overlay) close(false);
+    });
+    document.addEventListener("keydown", onKey);
+
+    document.body.appendChild(overlay);
+    overlay.querySelector('[data-action="cancel"]').focus();
+  });
+}

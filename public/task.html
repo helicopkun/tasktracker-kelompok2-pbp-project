@@ -342,11 +342,15 @@
                             <div class="d-flex align-items-center gap-2">
                                 <button type="button" class="btn btn-quiet btn-task-action" id="btnCopyLink" hidden>
                                     <i data-lucide="link" aria-hidden="true"></i>
-                                    <span>Copy link</span>
+                                    <span>Share to member</span>
                                 </button>
-                                <button class="btn btn-accent btn-task-action" id="btnEditDetail" type="button">
+                                <button class="btn btn-accent btn-task-action" id="btnEditDetail" type="button" hidden>
                                     <i data-lucide="pencil" aria-hidden="true"></i>
                                     <span>Edit Task</span>
+                                </button>
+                                <button class="btn btn-danger btn-task-action" id="btnDeleteTask" type="button" hidden>
+                                    <i data-lucide="pencil" aria-hidden="true"></i>
+                                    <span>Delete task</span>
                                 </button>
                             </div>
                         </div>
@@ -393,15 +397,21 @@
                                 </div>
                                 <form id="checklistForm">
                                     <ul id="detailBody" class="detail-todo-list list-unstyled"></ul>
-                                    
-                                    <label>
-                                        <input type="checkbox" id="markDone"> Mark as done
-                                    </label>
-                                    <button class="btn btn-task-action">Save changes</button>
+
+                                    <div class="detail-checklist-footer">
+                                        <label class="detail-mark-done" for="markDone">
+                                            <input type="checkbox" class="form-check-input" id="markDone">
+                                            <span>Mark as done</span>
+                                        </label>
+
+                                        <button type="submit" class="btn btn-accent btn-task-action" id="btnSaveChecklist">
+                                            <i data-lucide="save" aria-hidden="true"></i>
+                                            <span>Save Changes</span>
+                                        </button>
+                                    </div>
                                 </form>
                             </div>
-                        </div>
-                    </section>
+                        </section>
 
 
                     <section id="addView" class="task-section" hidden>

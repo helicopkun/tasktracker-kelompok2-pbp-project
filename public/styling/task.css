@@ -584,8 +584,7 @@ select.locked,
    TASK CALENDAR
 ========================================================= */
 
-#taskContainer[hidden],
-#pesanTask {
+#taskContainer[hidden]{
     display: none !important;
 }
 
@@ -1258,6 +1257,71 @@ select.locked,
 .task-grouped-view .task-status-section .task-card:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 3px;
+}
+
+/* ---------- Task Detail Checklist Footer (#checklistForm) ---------- */
+.detail-checklist-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 1.25rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--border);
+}
+
+.detail-mark-done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    margin: 0;
+    border-radius: var(--radius);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.detail-mark-done:hover {
+    background-color: var(--bg-card-hover);
+    border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border));
+    color: var(--text-primary);
+}
+
+.detail-mark-done .form-check-input {
+    margin: 0;
+    cursor: pointer;
+}
+
+.detail-mark-done:has(.form-check-input:checked) {
+    color: var(--success);
+    background-color: var(--success-tint);
+    border-color: color-mix(in srgb, var(--success) 45%, transparent);
+}
+
+.detail-mark-done .form-check-input:checked {
+    background-color: var(--success);
+    border-color: var(--success);
+}
+
+@media (max-width: 575.98px) {
+    .detail-checklist-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .detail-mark-done,
+    .detail-checklist-footer .btn-task-action {
+        justify-content: center;
+        width: 100%;
+    }
 }
 
 /* RESPONSIVE */

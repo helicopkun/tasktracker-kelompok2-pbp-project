@@ -1027,6 +1027,102 @@ th, td {
     }
 }
 
+/* ---------- Confirmation Popup (showWarningPopup) ---------- */
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(10, 12, 16, 0.65);
+    backdrop-filter: blur(4px);
+    animation: confirmFadeIn 0.16s ease;
+}
+
+.confirm-dialog {
+    width: 100%;
+    max-width: 390px;
+    padding: 1.4rem 1.5rem;
+    font-family: var(--font-sans);
+    box-shadow: var(--shadow);
+    animation: confirmPopIn 0.18s ease;
+}
+
+.confirm-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.confirm-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: var(--radius);
+    background: var(--danger-tint);
+    color: var(--danger);
+}
+
+.confirm-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.confirm-message {
+    margin: 0 0 1.35rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    word-break: break-word;
+}
+
+.confirm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+}
+
+.confirm-btn-danger {
+    background-color: var(--danger);
+    border-color: var(--danger);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.confirm-btn-danger:hover,
+.confirm-btn-danger:focus-visible,
+.confirm-btn-danger:active {
+    background-color: color-mix(in srgb, var(--danger) 85%, #000000);
+    border-color: color-mix(in srgb, var(--danger) 85%, #000000);
+    color: #FFFFFF;
+}
+
+@keyframes confirmFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes confirmPopIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confirm-overlay,
+    .confirm-dialog {
+        animation: none;
+    }
+}
+
 /* ---------- Skeleton Loader ---------- */
 .skeleton {
     position: relative;
