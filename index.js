@@ -136,7 +136,10 @@ app.post(`${API}/login`, async (req, res) => {
   const { username, password } = req.body;
   try {
     const { rows } = await db.query(
-      'SELECT id, username, password, email, email_verified FROM users WHERE username = $1',
+      `SELECT id, username, password, email, email_verified 
+      FROM users 
+      WHERE username = $1 OR LOWER(email) = LOWER($1)
+      LIMIT 1`,
       [username]
     );
     const user = rows[0];

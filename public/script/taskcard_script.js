@@ -106,8 +106,8 @@ function displayTasksCard(data, displayOwner = true, grouped = false) {
 
     const isOverdue = !isDone &&
       Boolean(d.due) &&
-      Math.ceil((new Date(d.due) - Date.now()) / 86400000) < 0;
-
+      new Date(d.due).getTime() < Date.now();
+    
     if (isDone) {
       dueCard.classList.add('done');
       dueCard.textContent = '\u2714 Completed';
@@ -311,7 +311,7 @@ function renderTaskCard(data, fallbackDesc = '') {
 
   const isOverdue = !isDone &&
     data.due &&
-    Math.ceil((new Date(data.due) - Date.now()) / 86400000) < 0;
+    new Date(data.due).getTime() < Date.now();
 
   // Status badge dan progress bar
   statusEl.className = 'badge-status';

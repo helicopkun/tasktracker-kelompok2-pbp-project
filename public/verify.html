@@ -29,19 +29,52 @@
             <p class="note">Check your Spam or Junk folder if you don't see the email.</p>
         </section>
 
-        <section id="resetView" hidden>
-            <a class="brand" href="/"><img src="assets/image.png" alt="" height="28">TaskTracker</a>
-            <h1>Set a new password</h1>
-            <p>Choose a password you haven't used before.</p>
+        <section id="resetView" class="login-wrap" hidden>
+            <a href="/index">
+                <img class="login-logo" src="assets/image.png" alt="TaskTracker logo">
+            </a>
 
-            <label for="newPassword">New password</label>
-            <input id="newPassword" type="password" minlength="8" autocomplete="new-password">
+            <div class="login-heading">
+                <span class="login-eyebrow">RESET PASSWORD</span>
+                <h1 class="login-title">Set a new password.</h1>
+                <p class="login-description">
+                    Choose a password you haven't used before.
+                </p>
+            </div>
 
-            <label for="confirmPassword">Confirm password</label>
-            <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password">
+            <div class="login-form card-surface">
+                <p id="resetMessage" class="form-message" role="status" aria-live="polite"></p>
 
-            <p id="resetMessage" role="status" aria-live="polite"></p>
-            <button id="resetBtn" type="button">Reset password</button>
+                <div class="reset-field">
+                    <label class="form-label" for="newPassword">New password</label>
+                    <input
+                        id="newPassword"
+                        class="form-control"
+                        type="password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Minimum 8 characters"
+                    >
+                </div>
+
+                <div class="reset-field">
+                    <label class="form-label" for="confirmPassword">Confirm password</label>
+                    <input
+                        id="confirmPassword"
+                        class="form-control"
+                        type="password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Re-enter your new password"
+                    >
+                </div>
+
+                <button id="resetBtn" type="button" class="btn btn-accent">Reset password</button>
+            </div>
+
+            <p class="login-callout">
+                Remembered your password? <a href="/login">Back to log in</a>
+            </p>
         </section>
         
     </main>
