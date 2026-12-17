@@ -44,6 +44,7 @@ import { loadTeam } from './page_script.js';
     } catch (err) {
       console.error('inbox count failed', err);
     }
+    loadTeam({force:true});
   }
 
   // ---------- load + render ----------
@@ -135,6 +136,7 @@ import { loadTeam } from './page_script.js';
       console.error(err);
       buttons.forEach((b) => (b.disabled = false));
     }
+    loadTeam({force:true});
   });
 
   $('inbox-mark-all').addEventListener('click', async () => {
