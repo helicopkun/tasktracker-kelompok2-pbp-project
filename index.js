@@ -1130,7 +1130,7 @@ app.post(`${API}/teams/join-request/:id/decision`, requireLogin, async (req, res
 
 app.post(`${API}/teams/join-notification/seen`, requireLogin, async (req, res) => {
   try {
-    const { ids } = req.body;
+    const { ids } = req.body ?? {};
     if (ids !== undefined && !Array.isArray(ids)) {
       return res.status(400).json({ pesan: 'ids must be an array' });
     }
@@ -1154,7 +1154,7 @@ app.post(`${API}/teams/join-notification/seen`, requireLogin, async (req, res) =
 
 app.post(`${API}/teams/task-notification/seen`, requireLogin, async (req, res) => {
   try {
-    const { taskIds } = req.body;
+    const { taskIds } = req.body ?? {};
     if (taskIds !== undefined && !Array.isArray(taskIds)) {
       return res.status(400).json({ pesan: 'taskIds must be an array' });
     }

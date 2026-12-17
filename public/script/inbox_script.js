@@ -139,10 +139,9 @@ import { loadTeam } from './page_script.js';
 
   $('inbox-mark-all').addEventListener('click', async () => {
     try {
-      // Pending join requests are NOT cleared: they need Accept/Decline.
       await Promise.all([
-        apiPost(`${API}/teams/join-notification/seen`),
-        apiPost(`${API}/teams/task-notification/seen`),
+        apiPost(`${API}/teams/join-notification/seen`, {}),
+        apiPost(`${API}/teams/task-notification/seen`, {}),
       ]);
       await loadItems();
       refreshCount();
