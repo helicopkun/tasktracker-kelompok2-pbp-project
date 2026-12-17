@@ -44,6 +44,7 @@ import { loadTeam } from './page_script.js';
     } catch (err) {
       console.error('inbox count failed', err);
     }
+    loadTeam();
   }
 
   // ---------- load + render ----------
