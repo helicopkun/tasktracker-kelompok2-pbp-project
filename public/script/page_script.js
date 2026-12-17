@@ -50,33 +50,25 @@ function loadTeamHelper(data) {
 
 export async function loadTeam({ force = false } = {}) {
   const cached = readCache('teams');
-
-  // paint from cache right away
   if (cached && !force) {
     try {
       loadTeamHelper(JSON.parse(cached));
+      return;
     } catch {
-      localStorage.removeItem('teams');
+      localStorage.removeItem('teams'); // corrupted cache, fall through to fetch
     }
   }
-
-  // always check the server
   try {
     const res = await fetch(`${API}/teams`);
     const data = await res.json();
-    if (!res.ok) throw new Error(data.pesan || 'Failed to fetch');
+    if (!res.ok) throw new Error(data.pesan || 'Gagal mengambil data');
 
-    const fresh = JSON.stringify(data);
-    if (fresh !== cached) {
-      localStorage.setItem('teams', fresh);
-      loadTeamHelper(data);
-    }
+    localStorage.setItem('teams', JSON.stringify(data));
+    loadTeamHelper(data);
   } catch (error) {
-    if (!cached) {
-      $('pesanTeamTABLE').hidden = false;
-      tampilPesan($('pesanTeamTABLE'), error.message);
-      localStorage.removeItem('teams');
-    }
+    $('pesanTeamTABLE').hidden = false;
+    tampilPesan($('pesanTeamTABLE'), error.message);
+    localStorage.removeItem('teams');
   }
 }
 
