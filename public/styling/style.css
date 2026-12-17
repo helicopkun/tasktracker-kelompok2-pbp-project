@@ -870,6 +870,18 @@ th, td {
     display: none;
 }
 
+@media (max-width: 640px) {
+    .inbox-dropdown {
+        position: fixed;
+        top: 4rem;                          /* adjust to your header height */
+        left: 0;
+        right: 0;
+        margin-inline: auto;                /* centers it without using transform */
+        width: min(340px, calc(100vw - 2rem));
+        max-width: none;
+    }
+}
+
 @keyframes inbox-pop {
     from { opacity: 0; transform: translateY(-6px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -1175,3 +1187,4 @@ th, td {
 [data-bs-theme="light"] .skeleton::after {
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
 }
+
